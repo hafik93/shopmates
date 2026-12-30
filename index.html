@@ -1,0 +1,1462 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f3f6f4">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Shopmates">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<title>Shopmates</title>
+<style>
+/* Shopmates: calm, flat Material-style layout with light frosted bars and sheets */
+:root{
+  --bg:#f3f6f4; --surface:#ffffff; --surface2:#eaf0ec; --ink:#121d17; --ink2:#46564d; --mut:#74867b;
+  --line:#dde5e0; --primary:#0d7a47; --on-primary:#ffffff; --tonal:#d7efe2; --on-tonal:#0a4a2c;
+  --warn:#c8372d; --amber:#b86e00; --amber-bg:#fff4dd; --good:#0d7a47;
+  --frost:rgba(255,255,255,.80); --scrim:rgba(8,20,14,.42);
+  --sh1:0 1px 2px rgba(10,30,20,.06); --sh2:0 6px 18px rgba(10,40,25,.18);
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0c1410; --surface:#141e19; --surface2:#1c2923; --ink:#e7f0ea; --ink2:#b5c7bc; --mut:#84988c;
+  --line:#26352d; --primary:#52c88d; --on-primary:#053821; --tonal:#1e3f2f; --on-tonal:#c4f0d8;
+  --warn:#ff8a80; --amber:#f2b34d; --amber-bg:#35290f; --good:#52c88d;
+  --frost:rgba(20,30,25,.82); --scrim:rgba(0,0,0,.6); color-scheme:dark;
+}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;overflow-x:hidden;min-height:100dvh;color:var(--ink);background:var(--bg);
+  font:400 16px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,system-ui,sans-serif}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
+input,select,textarea{font:inherit;color:inherit}
+.hidden{display:none!important}
+h1,h2,h3,h4,p{margin:0}
+b{font-weight:650}
+small{font-size:13px;color:var(--mut)}
+svg{display:block}
+:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+.bg{display:none}
+
+/* surfaces */
+.glass{background:var(--surface);border:1px solid var(--line);border-radius:16px}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 18px;border-radius:12px;font-weight:600;font-size:15px;
+  background:var(--surface);border:1px solid var(--line);color:var(--ink);flex:1;text-align:center}
+.btn:active{background:var(--surface2)}
+.btn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.btn.primary{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
+.btn.primary:active{filter:brightness(.92)}
+.btn.danger{background:var(--warn);border-color:var(--warn);color:#fff}
+@media (prefers-color-scheme:dark){.btn.danger{color:#2b0a07}}
+.btn.sm{min-height:36px;padding:0 14px;border-radius:10px;font-size:14px;flex:none}
+.btn.big{min-height:52px;font-size:16px}
+.btn:disabled{opacity:.45;pointer-events:none}
+.iconbtn{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;flex:none;background:var(--surface);border:1px solid var(--line)}
+.iconbtn.filled{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
+.iconbtn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.ico{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:var(--tonal);color:var(--on-tonal);flex:none}.ico svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+.xbtn{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--surface2);flex:none}
+.xbtn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+.xbtn.sm{width:30px;height:30px}
+
+/* login */
+.login{min-height:100dvh;display:grid;place-items:center;padding:24px 16px}
+.login-card{width:min(100%,400px);padding:28px 22px 22px;text-align:center;border-radius:24px}
+.logo-mark{width:64px;height:64px;border-radius:18px;margin:0 auto 14px;display:grid;place-items:center;background:var(--primary);color:var(--on-primary)}
+.logo-mark svg{width:36px;height:36px}
+.login-card h1{font-size:28px;font-weight:700;letter-spacing:-.02em}
+.sub{color:var(--ink2);margin:4px 0 20px}
+.login-card form{text-align:left;display:grid;gap:14px}
+.invite-note{font-weight:600;text-align:center;padding:10px;border-radius:12px;background:var(--tonal);color:var(--on-tonal)}
+.or{display:flex;align-items:center;gap:10px;color:var(--mut);font-size:13px;margin-top:4px}.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+.notice{padding:12px 14px;border-radius:12px;background:var(--amber-bg);border:1px solid var(--amber);text-align:left;font-size:14px;margin-bottom:14px}
+code{background:var(--surface2);padding:1px 6px;border-radius:6px;font-size:13px}
+.error{color:var(--warn);font-size:14px;font-weight:600}
+.hint{font-size:13px;color:var(--mut);margin-top:10px}
+
+/* fields */
+label{display:grid;gap:6px;font-size:13.5px;font-weight:600;color:var(--ink2)}
+input:not([type=checkbox]):not([type=file]),select,textarea{width:100%;min-height:48px;padding:0 14px;border-radius:12px;font-size:16px;color:var(--ink);
+  background:var(--surface);border:1px solid var(--line);outline:0;appearance:none;-webkit-appearance:none}
+select{background-image:linear-gradient(45deg,transparent 50%,var(--mut) 50%),linear-gradient(135deg,var(--mut) 50%,transparent 50%);background-position:calc(100% - 20px) 21px,calc(100% - 15px) 21px;background-size:5px 5px;background-repeat:no-repeat;padding-right:34px}
+textarea{padding:12px 14px;min-height:130px;resize:vertical}
+input:focus,select:focus,textarea:focus{border-color:var(--primary);box-shadow:0 0 0 1px var(--primary)}
+input::placeholder,textarea::placeholder{color:var(--mut)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.inline{display:flex;gap:8px}.inline .btn{flex:none}
+form{display:grid;gap:14px}
+
+/* top app bar */
+#app{max-width:600px;margin:0 auto;min-height:100dvh;padding-bottom:calc(168px + env(safe-area-inset-bottom))}
+.top{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:12px;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;
+  background:var(--frost);-webkit-backdrop-filter:blur(20px) saturate(160%);backdrop-filter:blur(20px) saturate(160%);border-bottom:1px solid var(--line);border-radius:0}
+.ttl{flex:1;min-width:0}.ttl h1{font-size:22px;font-weight:700;letter-spacing:-.015em;line-height:1.15}
+.ttl p{font-size:13px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ttl p b{font-weight:600;color:var(--ink)}
+.pill{font-size:12px;font-weight:700;padding:3px 10px;border-radius:8px;background:var(--amber-bg);color:var(--amber)}
+.meBtn{border-radius:50%;padding:0;line-height:0}
+.av{display:inline-grid;place-items:center;border-radius:50%;overflow:hidden;color:#fff;font-weight:700;flex:none;line-height:1}
+.av img{width:100%;height:100%;object-fit:cover;display:block}
+.av.more{background:var(--surface2);color:var(--ink2);font-size:11px}
+.avs .av,.avstack .av,.cl .av{box-shadow:0 0 0 2px var(--surface)}
+
+/* tabs (Groceries | Groups) */
+.seg2.main{display:flex;background:var(--bg);border-bottom:1px solid var(--line);padding:0;margin:0;gap:0;border-radius:0}
+.seg2.main button{flex:1;min-height:46px;font-weight:600;font-size:15px;color:var(--mut);position:relative}
+.seg2.main button.on{color:var(--primary)}
+.seg2.main button.on::after{content:"";position:absolute;left:24%;right:24%;bottom:0;height:3px;border-radius:3px 3px 0 0;background:var(--primary)}
+/* segmented control */
+#view .seg2,.sheet .seg2{display:flex;gap:2px;padding:3px;border-radius:12px;background:var(--surface2);margin:0}
+#view .seg2 button,.sheet .seg2 button{flex:1;min-height:38px;border-radius:9px;font-weight:600;font-size:14.5px;color:var(--ink2)}
+#view .seg2 button.on,.sheet .seg2 button.on{background:var(--surface);color:var(--ink);box-shadow:var(--sh1)}
+.banner{margin:12px 16px 0;padding:12px 14px;border-radius:12px;background:var(--amber-bg);border:1px solid var(--amber);font-size:14px;font-weight:550}
+#view{padding:16px 16px 0;display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-content:start}
+
+/* bottom navigation bar */
+.dock{position:fixed;z-index:40;left:50%;transform:translateX(-50%);bottom:0;width:min(100%,600px);display:flex;padding:8px 8px calc(8px + env(safe-area-inset-bottom));
+  background:var(--frost);-webkit-backdrop-filter:blur(20px) saturate(160%);backdrop-filter:blur(20px) saturate(160%);border-top:1px solid var(--line);border-radius:0}
+.dk{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:2px 0;font-size:12px;font-weight:600;color:var(--mut)}
+.ind{position:relative;width:60px;height:30px;border-radius:15px;display:grid;place-items:center;transition:background .15s}
+.ind svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.dk.on{color:var(--ink)}.dk.on .ind{background:var(--tonal);color:var(--on-tonal)}
+.bd{position:absolute;top:-3px;right:6px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:var(--warn);color:#fff;font:700 11px/17px -apple-system,system-ui,sans-serif;text-align:center;font-style:normal}
+@media (prefers-color-scheme:dark){.bd{color:#2b0a07}}
+
+/* floating action button */
+.fab{position:fixed;z-index:35;right:max(16px,calc(50% - 284px));bottom:calc(86px + env(safe-area-inset-bottom));height:56px;padding:0 20px 0 16px;border-radius:16px;display:flex;align-items:center;gap:10px;
+  background:var(--primary);color:var(--on-primary);font-weight:650;font-size:15px;box-shadow:var(--sh2)}
+.fab:active{filter:brightness(.92);transform:scale(.98)}
+.fab svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
+
+/* search + chips */
+.searchbar{display:flex;align-items:center;gap:10px;padding:0 14px;min-height:50px;border-radius:14px;background:var(--surface2);border-color:transparent}
+.searchbar>svg{width:21px;height:21px;fill:none;stroke:var(--mut);stroke-width:2.2;stroke-linecap:round;flex:none}
+.searchbar input{border:0!important;background:none!important;box-shadow:none!important;padding:0!important;min-height:48px}
+.searchbar.flat{margin-bottom:10px}
+.clr{width:28px;height:28px;border-radius:50%;background:var(--line);display:grid;place-items:center;flex:none}
+.clr svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 16px 4px;margin:0 -16px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}.chips.wrap{flex-wrap:wrap;overflow:visible;margin:0;padding:0}
+.chip{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 13px;border-radius:10px;font-weight:500;font-size:14px;background:var(--surface);border:1px solid var(--line);color:var(--ink2);white-space:nowrap}
+.chip.on{background:var(--tonal);border-color:transparent;color:var(--on-tonal);font-weight:650}
+.chip button{display:grid;place-items:center;margin-left:2px}.chip button svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round}
+.sug{margin-top:-4px}.sug:empty{display:none}
+
+/* product cards */
+h3.sec{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;color:var(--ink2);margin:10px 2px 0}
+h3.sec em,.ph em{font-style:normal;font-size:12.5px;font-weight:600;color:var(--mut);margin-left:auto}
+h3.sec em{margin-left:0}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+@media(min-width:480px){.grid{grid-template-columns:repeat(3,1fr)}}
+.tile{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:12px;min-height:128px;border-radius:16px;text-align:left;background:var(--surface);border:1px solid var(--line)}
+.tile:active{background:var(--surface2)}
+.tile.on{border-color:var(--primary);box-shadow:inset 0 0 0 1px var(--primary)}
+.plate{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;font-size:27px;margin-bottom:10px;background:color-mix(in srgb,var(--c) 14%,var(--surface))}
+.tn{font-weight:600;font-size:15px;line-height:1.2;padding-right:30px}
+.tp{font-size:12.5px;color:var(--mut)}
+.plus{position:absolute;right:10px;bottom:10px;width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:var(--tonal);color:var(--on-tonal)}
+.plus svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.tile.on .plus{background:var(--primary);color:var(--on-primary)}
+.qb{position:absolute;top:10px;right:10px;padding:2px 8px;border-radius:7px;font-size:12px;font-weight:700;color:var(--on-tonal);background:var(--tonal)}
+.newtile{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:14px;font-weight:600;text-align:left;width:100%}
+
+/* cards and rows */
+.panel{overflow:hidden}
+.ph{display:flex;align-items:center;gap:8px;padding:12px 16px 6px;font-size:13.5px;font-weight:700;color:var(--ink2)}
+.ph>span:first-child:not(.pt){font-size:16px}
+.ph2{padding:10px 4px 2px;font-size:13px;font-weight:700;color:var(--ink2)}
+.row{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:8px 12px 8px 14px;border-top:1px solid var(--line);text-align:left}
+.panel>.ph+.row{border-top:0}
+.rmain{flex:1;min-width:0;display:flex;align-items:center;gap:12px;text-align:left;padding:2px 0}
+.em{flex:none;width:40px;height:40px;border-radius:11px;display:grid;place-items:center;font-size:22px;background:color-mix(in srgb,var(--c,#7b8da3) 13%,var(--surface))}
+.rt{flex:1;min-width:0;display:grid;gap:1px}.rt b{font-size:16px;font-weight:600;line-height:1.25;overflow-wrap:anywhere}.rt small{line-height:1.3}.rt small b{color:var(--ink);font-weight:600}
+.dim{color:var(--mut);font-weight:600;font-size:14px;flex:none}
+.stepper{display:flex;align-items:center;padding:2px;border-radius:12px;border:1px solid var(--line);background:var(--surface);flex:none}
+.stepper button{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;background:var(--tonal);color:var(--on-tonal)}
+.stepper button:first-child{background:transparent;color:var(--ink2)}
+.stepper svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+.stepper span{min-width:56px;text-align:center;font-weight:650;font-size:15px;font-variant-numeric:tabular-nums}
+.stepper input{width:64px!important;min-height:34px!important;text-align:center;padding:0 4px!important;border-radius:9px!important;border-color:transparent!important;font-weight:650}
+.summary{display:flex;justify-content:space-around;gap:6px;padding:14px 8px}
+.summary>div{display:grid;text-align:center;flex:1}.summary b{font-size:22px;font-weight:700;letter-spacing:-.01em;line-height:1.2}.summary b small{font-size:14px}
+.summary span{font-size:12.5px;color:var(--ink2)}.summary .bad b,.summary .warn b{color:var(--warn)}
+.chk{flex:none;width:24px;height:24px;border-radius:7px;display:grid;place-items:center;color:var(--on-primary);background:var(--surface);border:2px solid var(--mut)}
+.chk svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
+.done .chk,.prow.on .chk{background:var(--primary);border-color:var(--primary)}
+.done .rt b{text-decoration:line-through;color:var(--mut);font-weight:500}.done .em{opacity:.5}.done .amt{opacity:.5}
+.cost{font-weight:650;font-variant-numeric:tabular-nums}
+.hero{display:flex;align-items:center;gap:16px;padding:16px}
+.ring{position:relative;width:84px;height:84px;flex:none;display:grid;place-items:center}.ring svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:8}.rb{stroke:var(--surface2)}.rf{stroke:var(--primary);stroke-linecap:round;transition:stroke-dashoffset .4s}
+.ring b{font-size:22px;font-weight:700}.ring b small{font-size:13px}
+.hx{display:grid;gap:2px;justify-items:start}.hx h2{font-size:20px;font-weight:700;letter-spacing:-.01em}.hx p{color:var(--ink2);font-size:14px;margin-bottom:8px}
+.stats{display:flex;flex-wrap:wrap;padding:14px 12px;gap:8px}
+.stats>div:not(.bar){flex:1;display:grid;text-align:center}.stats span{font-size:12.5px;color:var(--ink2)}.stats b{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
+.stats .bad b{color:var(--warn)}.stats .good b{color:var(--good)}
+.bar{flex-basis:100%;height:8px;border-radius:4px;background:var(--surface2);overflow:hidden;margin-top:4px}
+.bar i{display:block;height:100%;border-radius:4px;background:var(--primary);transition:width .3s}.bar i.over{background:var(--warn)}
+.actions{display:flex;gap:10px;margin-top:4px}.actions.stack{flex-direction:column}.actions.stack .btn{flex:none;width:100%}.actions.fin{margin-top:10px}
+.empty{display:grid;place-items:center;text-align:center;gap:6px;padding:36px 22px;justify-items:center}
+.empty.glass{border-radius:16px}.empty .big{font-size:44px;line-height:1;margin-bottom:6px}.empty h3{font-size:18px;font-weight:700}.empty p{color:var(--ink2);max-width:32ch}
+.empty .actions{width:100%;margin-top:10px}
+.spin{width:30px;height:30px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--primary);animation:sp .8s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+.foot{text-align:center;color:var(--mut);font-size:13px;margin:14px 0 0}
+.week{overflow:hidden}.week summary{display:flex;align-items:center;gap:14px;padding:12px 16px;list-style:none;cursor:pointer}.week summary::-webkit-details-marker{display:none}
+.wd{display:grid;place-items:center;width:52px;height:52px;border-radius:12px;background:var(--tonal);color:var(--on-tonal);flex:none;line-height:1.1}
+.wd b{font-size:15px}.wd small{color:var(--on-tonal);opacity:.8;font-size:11px}.wt{display:grid}.wt b{font-size:16px;font-weight:600}
+.wbody{padding:2px 16px 16px;display:grid;gap:2px}.hrow{display:grid;grid-template-columns:20px 1fr auto;gap:8px;padding:7px 0;border-top:1px solid var(--line);font-size:15px}.hrow.miss{color:var(--mut)}.wbody .btn{margin-top:10px;width:100%;flex:none}
+
+/* bottom sheet */
+dialog{border:0;padding:0;background:transparent;max-width:none;width:100%;margin:auto 0 0;max-height:94dvh;overflow:visible;color:var(--ink)}
+dialog::backdrop{background:var(--scrim);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+dialog[open]{animation:up .22s ease-out}@keyframes up{from{transform:translateY(32px);opacity:0}}
+.sheet{margin:0 auto;width:min(100%,600px);max-height:92dvh;overflow:auto;overscroll-behavior:contain;padding:10px 20px calc(22px + env(safe-area-inset-bottom));display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-content:start;
+  border-radius:28px 28px 0 0;background:var(--surface);box-shadow:0 -8px 30px rgba(0,0,0,.18)}
+.handle{width:36px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 4px}
+.shead{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.shead h2{font-size:21px;font-weight:700;letter-spacing:-.01em;line-height:1.2}.shead p{font-size:14px;color:var(--ink2);margin-top:3px}
+.sheet-text{color:var(--ink2)}
+.calc{font-size:14.5px;color:var(--ink2)}.calc:empty{display:none}.calc b{color:var(--ink)}
+.sumline{display:flex;justify-content:space-between;padding:12px 14px;border-radius:12px;background:var(--surface2)}
+.switch{display:flex;align-items:center;gap:14px;font-weight:500;color:var(--ink);font-size:15px;cursor:pointer}
+.switch input{position:absolute;opacity:0;pointer-events:none}.switch small{font-weight:400}
+.sw{flex:none;width:48px;height:28px;border-radius:14px;background:var(--surface2);border:2px solid var(--mut);position:relative;transition:.15s}
+.sw::after{content:"";position:absolute;left:4px;top:4px;width:16px;height:16px;border-radius:50%;background:var(--mut);transition:.15s}
+.switch input:checked+.sw{background:var(--primary);border-color:var(--primary)}.switch input:checked+.sw::after{transform:translateX(20px);width:20px;height:20px;top:2px;left:2px;background:var(--on-primary)}
+.pf{display:flex;align-items:center;gap:16px}.pfb{display:flex;flex-wrap:wrap;gap:8px}
+
+/* groups */
+.gcard{display:flex;align-items:center;gap:14px;padding:14px 16px;text-align:left;width:100%}
+.gemo{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;font-size:26px;background:var(--tonal);flex:none}
+.gt{flex:1;min-width:0;display:grid}.gt b{font-size:17px;font-weight:650;overflow-wrap:anywhere}
+.avs,.avstack{display:flex;flex:none}.avs .av,.avstack .av{margin-left:-8px}.avs .av:first-child,.avstack .av:first-child{margin-left:0}
+.ghead{display:flex;align-items:center;gap:12px}.gtitle{flex:1;min-width:0}.gtitle h2{font-size:22px;font-weight:700;letter-spacing:-.015em;line-height:1.15;overflow-wrap:anywhere}
+.avstack{align-items:center;padding:4px 4px 4px 10px;border-radius:99px;background:var(--surface);border:1px solid var(--line)}
+.add-p{width:28px;height:28px;margin-left:4px;border-radius:50%;display:grid;place-items:center;background:var(--tonal);color:var(--on-tonal)}.add-p svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round}
+.gsum b{font-size:22px}
+.addbar{display:flex;align-items:center;gap:8px;padding:5px 5px 5px 16px;border-radius:14px}
+.addbar input{border:0!important;background:none!important;box-shadow:none!important;padding:0!important;min-height:42px}
+.toolrow{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:-2px -16px;padding:2px 16px}.toolrow::-webkit-scrollbar{display:none}
+.gear{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:var(--mut);flex:none}.gear svg{width:22px;height:22px;fill:currentColor}
+.amt{flex:none;display:grid;justify-items:end;gap:2px;font-weight:650;font-size:15.5px;font-variant-numeric:tabular-nums}
+.tagp{font-size:12px;line-height:1}
+.cls{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}.cl{display:inline-flex;align-items:center;gap:5px;padding:2px 9px 2px 3px;border-radius:99px;background:var(--surface2);font-size:12.5px;font-weight:550}.cl i{font-style:normal}
+.needp{border-color:var(--amber)}
+.needp .ph{color:var(--amber)}
+.row.need .rt small b{color:var(--amber)}
+.pt{display:flex;align-items:center;gap:9px}.none{padding:2px 16px 14px;color:var(--mut);font-size:14px}
+.claimlist{display:grid;gap:8px}.crow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 8px 8px 12px;border-radius:14px;background:var(--surface2)}
+.cp{display:flex;align-items:center;gap:10px;min-width:0}.cp b{overflow-wrap:anywhere;font-size:15.5px;font-weight:600}
+.warnt{color:var(--amber)}.goodt{color:var(--good)}
+.mlist{display:grid;gap:8px}.mrow{display:flex;align-items:center;gap:12px;padding:8px 10px;border-radius:14px;background:var(--surface2)}.mn{flex:1;display:grid;min-width:0}.mn b{overflow-wrap:anywhere;font-weight:600}
+.invite{padding:16px;display:grid;gap:10px;border-radius:16px}.invite h3{font-size:16px;font-weight:700}.invite p{font-size:14px;color:var(--ink2)}
+.code{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.code b{font-size:17px;letter-spacing:.06em;font-variant-numeric:tabular-nums}
+.ilist{display:grid;gap:10px}.icard{display:flex;align-items:center;border-radius:16px}.ib{flex:1;display:flex;align-items:center;gap:14px;padding:12px 14px;text-align:left;min-width:0}.icard .xbtn{margin-right:10px}
+.ie{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;font-size:26px;background:var(--tonal)}
+.it{display:grid}.it b{font-size:16.5px;font-weight:650}
+.pickrow{display:flex;gap:8px}.pickrow .btn{flex:1}
+.picklist{display:grid;gap:6px;max-height:44dvh;overflow:auto;margin:0 -4px;padding:0 4px}
+.prow{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:var(--surface);border:1px solid var(--line);text-align:left;width:100%}
+.prow.on{background:var(--tonal);border-color:transparent}.prow .em{width:36px;height:36px;font-size:20px}
+.preview{display:flex;flex-wrap:wrap;gap:8px}
+.toastx{position:fixed;left:50%;bottom:calc(150px + env(safe-area-inset-bottom));transform:translate(-50%,12px);z-index:100;max-width:min(90vw,420px);padding:13px 18px;border-radius:12px;font-weight:500;font-size:14.5px;color:#fff;background:#25302a;box-shadow:var(--sh2);opacity:0;pointer-events:none;transition:.2s}
+.toastx.show{opacity:1;transform:translate(-50%,0)}
+dialog .toastx{bottom:calc(28px + env(safe-area-inset-bottom))}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+</style>
+</head>
+<body>
+
+<section id="login" class="login hidden">
+  <div class="login-card glass">
+    <div class="logo-mark"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h22l-2.6 12.2a2 2 0 0 1-2 1.6H9.6a2 2 0 0 1-2-1.6zM11 12l4-6M21 12l-4-6M12 17v4M16 17v4M20 17v4"/></svg></div>
+    <h1>Shopmates</h1>
+    <p class="sub">Shop together. Plan together.</p>
+    <div id="setup" class="notice hidden"><b>Almost ready.</b> This app is not connected to Firebase yet. Open <code>config.js</code> on GitHub and paste your Firebase settings (setup guide, step 6).</div>
+    <form id="guestForm" class="hidden" autocomplete="off">
+      <p class="invite-note">🏕️ You've been invited to join an outing</p>
+      <label>Your name<input id="gname_in" maxlength="30" required placeholder="e.g. Hafik"></label>
+      <p id="gerr" class="error" role="alert"></p>
+      <button id="gbtn" class="btn primary big" type="submit">Join as a guest</button>
+      <div class="or"><span>or sign in with your login</span></div>
+    </form>
+    <form id="loginForm" autocomplete="on">
+      <label>Username<input id="lu" type="text" name="username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required></label>
+      <label>Password<input id="lp" type="password" name="password" autocomplete="current-password" required></label>
+      <p id="lerr" class="error" role="alert"></p>
+      <button id="lbtn" class="btn primary big" type="submit">Sign in</button>
+    </form>
+    <p id="hint" class="hint hidden">To install on iPhone: tap Share in Safari, then “Add to Home Screen”.</p>
+    <p id="ver" class="hint"></p>
+  </div>
+</section>
+
+<div id="app" class="hidden">
+  <header class="top">
+    <div class="ttl"><h1 id="title">Shopmates</h1><p id="who"></p></div>
+    <span id="offline" class="pill hidden">Offline</span>
+    <button id="me" class="meBtn" data-act="profile" aria-label="Your profile"></button>
+  </header>
+  <nav id="seg" class="seg2 main hidden"><button data-section="groceries">🛒 Groceries</button><button data-section="groups">🏕️ Groups</button></nav>
+  <div id="banner" class="banner hidden" role="alert"></div>
+  <main id="view"></main>
+  <nav id="dock" class="dock" aria-label="Main"></nav>
+</div>
+
+<button id="fab" class="fab hidden" data-act="fab"></button>
+<dialog id="dlg"></dialog>
+<script type="module">
+/* ===== Shopmates ===== */
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signInAnonymously, signOut } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+import {
+  initializeFirestore, persistentLocalCache, persistentMultipleTabManager, collection, doc, setDoc, updateDoc,
+  deleteDoc, getDoc, onSnapshot, writeBatch, query, where, arrayUnion, arrayRemove, deleteField
+} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+import { firebaseConfig, EMAIL_DOMAIN } from "./config.js";
+// Starter products. Loaded only when the user taps "Load starter products".
+// Once loaded they live in the database and can be edited or deleted freely.
+const SEED = {
+  "Vegetables": ["Beans","Beetroot","Broccoli","Cabbage","Carrot","Cauliflower","Coriander","Corn","Cucumber","Curry Leaves","Eggplant","Garlic","Ginger","Green Chili","Lady Finger","Lemon","Lettuce","Lime","Mint","Mushroom","Onion","Potato","Pudalankaai","Sweet Potato","Tomato","Vegetable Leaf"],
+  "Fruits": ["Apple","Avocado","Banana","Dates","Grapes","Kaka Fruit","Kiwi","Mango","Melon","Orange","Peach","Pears","Pineapple","Plum Fruit","Pomegranate","Strawberry","Watermelon"],
+  "Meat & Fish": ["Barracuda","Beef","Beef Mixed Parts","Chicken Breast","Chicken Cut","Chicken Wings","Eggs","Flying Fish","Lamb","Mackerel","Minced Beef","Mural Fish","Mutton","Sausages","Shrimp","Squid","Tilapia","Tuna","Yellow Para","Yellow Tuna"],
+  "Dairy": ["Butter","Cheese Slices","Cream","Cream Cheese","Feta Cheese","Ghee","Laban","Labneh","Milk","Mozzarella","Paneer","Yogurt"],
+  "Rice & Grains": ["Basmati Rice","Bread","Chickpeas","Coffee","Cornflakes","Couscous","Flour","Honey","Jam","Kidney Beans","Lentils","Macaroni","Noodles","Oats","Pasta","Peanut Butter","Rice","Spaghetti","Sugar","Tea","Tortilla Wraps"],
+  "Spices": ["Bay Leaves","Black Pepper","Cardamom","Chili Powder","Cinnamon","Cloves","Coriander Powder","Cumin","Curry Powder","Garam Masala","Mixed Spices","Paprika","Saffron","Salt","Turmeric"],
+  "Cooking Oil": ["Coconut Oil","Corn Oil","Ketchup","Mayonnaise","Olive Oil","Soy Sauce","Sunflower Oil","Tomato Paste","Vegetable Oil","Vinegar"],
+  "Cleaning Products": ["Air Freshener","Aluminium Foil","Bleach","Cling Film","Dish Soap","Fabric Softener","Floor Cleaner","Glass Cleaner","Kitchen Roll","Laundry Detergent","Sponges","Tissues","Toilet Cleaner","Toilet Paper","Trash Bags"],
+  "Personal Care": ["Baby Wipes","Body Lotion","Body Wash","Conditioner","Cotton Pads","Deodorant","Diapers","Face Wash","Hand Soap","Razors","Sanitary Pads","Shampoo","Shaving Cream","Toothbrush","Toothpaste"],
+  "Other": ["Batteries","Biscuits","Bottled Water","Candles","Chips","Chocolate","Juice","Light Bulbs","Nuts","Pet Food","Soft Drinks"]
+};
+
+
+const CONFIGURED = !!(firebaseConfig && firebaseConfig.apiKey && firebaseConfig.projectId && !/PASTE|YOUR_/i.test(firebaseConfig.apiKey + firebaseConfig.projectId));
+let auth = null, db = null;
+if (CONFIGURED) {
+  const app = initializeApp(firebaseConfig);
+  auth = getAuth(app);
+  db = initializeFirestore(app, {
+    localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }),
+    experimentalAutoDetectLongPolling: true
+  });
+}
+
+/* ---------- helpers ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const num = v => { const n = parseFloat(String(v ?? "").replace(",", ".")); return Number.isFinite(n) ? n : NaN; };
+const fmtNum = n => String(Math.round((Number(n) || 0) * 100) / 100);
+const money = n => (Math.round((Number(n) || 0) * 100) / 100).toFixed(2);
+const CUR = "SAR";
+const cap = s => s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { } };
+
+const UNITS = {
+  pcs: { label: "pieces", short: "pcs", step: 1, def: 1 },
+  kg: { label: "kg", short: "kg", step: 0.5, def: 1 },
+  g: { label: "g", short: "g", step: 100, def: 500 },
+  L: { label: "litres", short: "L", step: 0.5, def: 1 }
+};
+const amt = (q, u) => u === "pcs" || !u ? "×" + fmtNum(q) : fmtNum(q) + " " + u;
+const unitOptions = sel => Object.entries(UNITS).map(([k, v]) => `<option value="${k}"${k === sel ? " selected" : ""}>${v.label}</option>`).join("");
+
+const CATS = [
+  { id: "Vegetables", icon: "🥬", color: "#2fb35a", unit: "kg" },
+  { id: "Fruits", icon: "🍎", color: "#f2683c", unit: "kg" },
+  { id: "Meat & Fish", icon: "🥩", color: "#e2495f", unit: "kg" },
+  { id: "Dairy", icon: "🥛", color: "#3b9cf5", unit: "pcs" },
+  { id: "Rice & Grains", icon: "🌾", color: "#d79a24", unit: "kg" },
+  { id: "Spices", icon: "🌶️", color: "#e8742a", unit: "pcs" },
+  { id: "Cooking Oil", icon: "🫒", color: "#a7ad1a", unit: "L" },
+  { id: "Cleaning Products", icon: "🧴", color: "#17b3c4", unit: "pcs" },
+  { id: "Personal Care", icon: "🧼", color: "#b06be0", unit: "pcs" },
+  { id: "Other", icon: "🛍️", color: "#7b8da3", unit: "pcs" }
+];
+const catOf = id => CATS.find(c => c.id === id) || CATS[CATS.length - 1];
+
+/* emoji "photos" for products and outing items: first keyword match wins */
+const EMO = [
+  ["cutting board", "🪵"], ["knife sharp", "🔪"], ["knife", "🔪"], ["gas cyl", "🔥"], ["cylinder", "🔥"], ["gas stove", "🔥"], ["lighter", "🔥"], ["matches", "🔥"],
+  ["sleeping", "🛌"], ["tent", "⛺"], ["chair", "🪑"], ["table", "🪑"], ["lantern", "🏮"], ["flashlight", "🔦"], ["torch", "🔦"], ["power bank", "🔋"], ["extension", "🔌"],
+  ["firewood", "🪵"], ["charcoal", "⚫"], ["cooler", "🧊"], ["ice", "🧊"], ["first aid", "🩹"], ["trash", "🗑️"], ["garbage", "🗑️"], ["tissue", "🧻"], ["toilet", "🧻"], ["wet wipe", "🧻"],
+  ["repellent", "🦟"], ["sunscreen", "🧴"], ["umbrella", "⛱️"], ["towel", "🧺"], ["blanket", "🧣"], ["mat", "🧘"], ["football", "⚽"], ["ball", "⚽"], ["frisbee", "🥏"], ["speaker", "🔊"],
+  ["rope", "🪢"], ["mallet", "🔨"], ["peg", "📍"], ["foil", "🥫"], ["tong", "🥢"], ["skewer", "🍢"], ["kathi", "🍢"], ["grill", "🍖"], ["bbq", "🍖"], ["pan", "🍳"], ["pot", "🍲"], ["kettle", "☕"],
+  ["plate", "🍽️"], ["sahan", "🍽️"], ["cup", "🥤"], ["spoon", "🥄"], ["fork", "🍴"], ["bottle", "🍼"], ["water", "💧"],
+  ["chicken", "🍗"], ["wing", "🍗"], ["beef", "🥩"], ["lamb", "🍖"], ["mutton", "🍖"], ["sausage", "🌭"], ["shrimp", "🦐"], ["squid", "🦑"], ["egg", "🥚"],
+  ["tuna", "🐟"], ["tilapia", "🐟"], ["mackerel", "🐟"], ["barracuda", "🐟"], ["fish", "🐟"], ["meat", "🥩"],
+  ["tomato", "🍅"], ["sweet potato", "🍠"], ["potato", "🥔"], ["onion", "🧅"], ["garlic", "🧄"], ["ginger", "🫚"], ["carrot", "🥕"], ["corn", "🌽"], ["cucumber", "🥒"], ["eggplant", "🍆"],
+  ["broccoli", "🥦"], ["cauliflower", "🥦"], ["lettuce", "🥬"], ["cabbage", "🥬"], ["mushroom", "🍄"], ["chili", "🌶️"], ["lemon", "🍋"], ["lime", "🍋"], ["mint", "🌿"], ["coriander", "🌿"], ["curry lea*", "🌿"], ["beans", "🫘"], ["beet*", "🟣"],
+  ["apple", "🍎"], ["avocado", "🥑"], ["banana", "🍌"], ["dates", "🌴"], ["grape", "🍇"], ["kiwi", "🥝"], ["mango", "🥭"], ["melon", "🍈"], ["orange", "🍊"], ["peach", "🍑"], ["pear", "🍐"], ["pineapple", "🍍"], ["plum", "🍑"], ["pomegranate", "🍎"], ["strawberr*", "🍓"], ["watermelon", "🍉"],
+  ["milk", "🥛"], ["yogurt", "🥛"], ["yoghurt", "🥛"], ["laban", "🥛"], ["cheese", "🧀"], ["butter", "🧈"], ["cream", "🍦"], ["juice", "🧃"], ["soft drink", "🥤"], ["soda", "🥤"], ["cola", "🥤"], ["tea", "🍵"], ["coffee", "☕"], ["sugar", "🍬"],
+  ["rice", "🍚"], ["bread", "🍞"], ["flour", "🌾"], ["oats", "🥣"], ["pasta", "🍝"], ["noodle", "🍜"], ["lentil", "🫘"], ["chickpea", "🫘"], ["cheakpea", "🫘"], ["chips", "🥔"], ["biscuit", "🍪"], ["snack", "🍿"],
+  ["oil", "🫒"], ["ghee", "🧈"], ["salt", "🧂"], ["pepper", "🧂"], ["masala", "🌶️"], ["turmeric", "🟡"], ["cumin", "🌿"], ["cardamom", "🌿"], ["cinnamon", "🌿"],
+  ["detergent", "🧺"], ["softener", "🧺"], ["bleach", "🧴"], ["dish*", "🧽"], ["sponge", "🧽"], ["soap", "🧼"], ["shampoo", "🧴"], ["toothpaste", "🪥"], ["toothbrush", "🪥"], ["razor", "🪒"], ["deodorant", "🧴"], ["perfume", "🧴"], ["diaper", "🧷"], ["cleaner", "🧴"]
+];
+const EMO_RE = EMO.map(([k, e]) => { const star = k.endsWith("*"), kk = (star ? k.slice(0, -1) : k).replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); return [new RegExp(star ? "(^|[^a-z])" + kk : "(^|[^a-z])" + kk + "(s|es)?($|[^a-z])"), e]; });
+function emojiFor(name, cat) {
+  const n = String(name || "").toLowerCase();
+  for (const [re, e] of EMO_RE) if (re.test(n)) return e;
+  return cat ? catOf(cat).icon : "📦";
+}
+const EQUIP = /(tent|chair|table|lantern|flashlight|torch|power bank|extension|cooler|first aid|umbrella|towel|blanket|mat\b|football|ball\b|frisbee|speaker|rope|mallet|peg|grill|tong|pan\b|pans\b|pot\b|kettle|knife|cutting board|cylinder|stove|plates?\b|sahan|spoon|fork|bag\b|sleeping|lighter|matches|sharpener|kathi|satti|bbq stand)/i;
+const guessTag = name => EQUIP.test(name) ? "home" : "buy";
+
+const ICON = {
+  search: '<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>',
+  plus: '<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
+  minus: '<svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg>',
+  check: '<svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',
+  x: '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+  back: '<svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg>',
+  trash: '<svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12h10l1-12M9 7V4h6v3"/></svg>',
+  list: '<svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></svg>',
+  cart: '<svg viewBox="0 0 24 24"><path d="M3 4h2.5l2.2 11h10.1l2-8H6.3"/><circle cx="9.5" cy="19.5" r="1.4"/><circle cx="17" cy="19.5" r="1.4"/></svg>',
+  box: '<svg viewBox="0 0 24 24"><path d="M3.5 8 12 3.5 20.5 8v8L12 20.5 3.5 16zM3.5 8 12 12.5 20.5 8M12 12.5v8"/></svg>',
+  clock: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',
+  grid: '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"/></svg>',
+  users: '<svg viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3.2"/><path d="M3 19c.6-3.3 3-5 6-5s5.4 1.7 6 5"/><circle cx="17" cy="9.5" r="2.4"/><path d="M17 14.2c2.2.2 3.6 1.6 4 4"/></svg>',
+  link: '<svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3A4 4 0 0 0 11 18.7l1-1"/></svg>',
+  share: '<svg viewBox="0 0 24 24"><path d="M12 15V4M8 8l4-4 4 4M5 13v6h14v-6"/></svg>',
+  dots: '<svg viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="18.5" cy="12" r="1.4"/></svg>',
+  bulb: '<svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>',
+  paste: '<svg viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="16" rx="2.5"/><path d="M9 5V3.8h6V5M8.5 11h7M8.5 15h5"/></svg>',
+  out: '<svg viewBox="0 0 24 24"><path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/></svg>',
+  user: '<svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.6"/><path d="M4.8 20c.7-3.8 3.4-5.8 7.2-5.8s6.5 2 7.2 5.8"/></svg>',
+  camera: '<svg viewBox="0 0 24 24"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.4"/></svg>'
+};
+const BASKET = '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h22l-2.6 12.2a2 2 0 0 1-2 1.6H9.6a2 2 0 0 1-2-1.6zM11 12l4-6M21 12l-4-6M12 17v4M16 17v4M20 17v4"/></svg>';
+
+/* ---------- ui: toast + sheet ---------- */
+const view = $("#view");
+const dlg = $("#dlg");
+let toastTimer = 0;
+function toast(msg) {
+  const host = dlg.open ? dlg : document.body;
+  $$(".toastx").forEach(x => x.remove());
+  const t = document.createElement("div"); t.className = "toastx"; t.setAttribute("role", "status"); t.textContent = msg;
+  host.appendChild(t); requestAnimationFrame(() => t.classList.add("show"));
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.classList.remove("show"); setTimeout(() => t.remove(), 300); }, 2400);
+}
+let sheetLocked = false;
+function openSheet(html, mount, locked) {
+  sheetLocked = !!locked;
+  dlg.innerHTML = `<div class="sheet"><div class="handle"></div>${html}</div>`;
+  if (!dlg.open) dlg.showModal();
+  $$("[data-close]", dlg).forEach(b => b.addEventListener("click", closeSheet));
+  if (mount) mount(dlg);
+}
+function closeSheet() { sheetLocked = false; if (dlg.open) dlg.close(); }
+dlg.addEventListener("click", e => { if (e.target === dlg && !sheetLocked) closeSheet(); });
+dlg.addEventListener("cancel", e => { if (sheetLocked) e.preventDefault(); });
+const sheetHead = (title, sub) => `<div class="shead"><div><h2>${title}</h2>${sub ? `<p>${sub}</p>` : ""}</div><button class="xbtn" data-close aria-label="Close">${ICON.x}</button></div>`;
+function confirmSheet(title, text, okLabel, onOk, danger) {
+  openSheet(`${sheetHead(esc(title))}<p class="sheet-text">${text}</p>
+    <div class="actions"><button class="btn" data-close>Cancel</button><button class="btn ${danger ? "danger" : "primary"}" id="cok">${esc(okLabel)}</button></div>`,
+    d => $("#cok", d).addEventListener("click", async () => { closeSheet(); await onOk(); }));
+}
+
+/* ---------- people: profiles, avatars ---------- */
+const profCache = new Map();
+const profPending = new Set();
+function ensureProfiles(ids) {
+  for (const id of ids) {
+    if (!id || profCache.has(id) || profPending.has(id) || (me && me.kind === "guest" && id === me.id)) continue;
+    profPending.add(id);
+    getDoc(doc(db, "profiles", id)).then(s => { profCache.set(id, s.exists() ? s.data() : null); }, () => { profCache.set(id, null); })
+      .finally(() => { profPending.delete(id); schedule(); });
+  }
+}
+const hue = s => { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) % 360; return h; };
+function avatar(id, name, size = 32) {
+  const p = profCache.get(id);
+  const nm = (p && p.name) || name || id || "?";
+  const st = `width:${size}px;height:${size}px;font-size:${Math.round(size * .42)}px`;
+  if (p && p.photo) return `<span class="av" style="${st}"><img alt="" src="${esc(p.photo)}"></span>`;
+  const h = hue(id || nm);
+  return `<span class="av" style="${st};background:linear-gradient(145deg,hsl(${h} 70% 62%),hsl(${(h + 40) % 360} 65% 42%))">${esc(nm.trim().charAt(0).toUpperCase())}</span>`;
+}
+
+/* ---------- photo: auto resize to 160 px ---------- */
+async function photoToDataUrl(file, size = 160) {
+  let bmp;
+  try { bmp = await createImageBitmap(file, { imageOrientation: "from-image" }); }
+  catch (e) {
+    bmp = await new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = URL.createObjectURL(file); });
+  }
+  const w = bmp.width, h = bmp.height, s = Math.min(w, h);
+  const c = document.createElement("canvas"); c.width = c.height = size;
+  const x = c.getContext("2d");
+  x.fillStyle = "#fff"; x.fillRect(0, 0, size, size);
+  x.drawImage(bmp, (w - s) / 2, (h - s) / 2, s, s, 0, 0, size, size);
+  return c.toDataURL("image/jpeg", 0.82);
+}
+
+/* ---------- search ---------- */
+const words = s => String(s).toLowerCase().split(/[^a-z0-9\u0600-\u06ff]+/).filter(Boolean);
+function matchesAll(name, q) {
+  const qs = words(q); if (!qs.length) return true;
+  const ws = words(name);
+  return qs.every(t => ws.some(w => w.startsWith(t)));
+}
+
+/* ---------- state ---------- */
+let me = null;                       // {kind:"house"|"guest", id}
+let profile = null;                  // {name, photo}
+let profileLoaded = false;
+let section = "groceries";           // groceries | groups
+let tab = "add";                     // add | list | shop | products | history
+let base = null;                     // ["families", id]
+let products = [], items = [], history = [], budget = 0, ideasLists = [];
+let groups = [], openGid = null, gItems = [], gReady = false;
+let unsubs = [], gUnsub = null;
+let viewKey = "";
+let loaded = {};
+let renderQueued = false;
+const schedule = () => { if (renderQueued) return; renderQueued = true; requestAnimationFrame(() => { renderQueued = false; render(); }); };
+const myName = () => me ? (me.kind === "guest" ? (lsGet("sm.guest") || "Guest") : ((profile && profile.name) || me.id)) : "";
+const colRef = (...p) => collection(db, ...base, ...p);
+const docRef = (...p) => doc(db, ...base, ...p);
+
+/* ---------- ideas lists (built in) and paste parser ---------- */
+const mk = (id, name, emoji, rows) => ({ id, name, emoji, builtin: true, items: rows.split(";").map(r => { const [n, q, u, t] = r.trim().split("|"); return { name: n, qty: Number(q), unit: u, tag: t }; }) });
+const IDEAS = [
+  mk("camping", "Camping", "🏕️", "Tent|1|pcs|home;Tent pegs|1|pcs|home;Mallet|1|pcs|home;Sleeping bags|4|pcs|home;Ground mats|4|pcs|home;Camping chairs|4|pcs|home;Folding table|1|pcs|home;Blankets|4|pcs|home;Lantern|2|pcs|home;Flashlight|2|pcs|home;Power bank|2|pcs|home;Extension cord|1|pcs|home;Rope|1|pcs|home;Firewood|5|kg|buy;Charcoal|5|kg|buy;Lighter|2|pcs|home;Matches|2|pcs|buy;Gas stove|1|pcs|home;Gas cylinder|1|pcs|home;Cooler box|1|pcs|home;Ice|5|kg|buy;Water|20|L|buy;First aid kit|1|pcs|home;Insect repellent|1|pcs|buy;Sunscreen|1|pcs|buy;Trash bags|1|pcs|buy;Tissue rolls|2|pcs|buy;Wet wipes|2|pcs|buy"),
+  mk("bbq", "BBQ & cooking", "🍖", "Grill|1|pcs|home;Charcoal|5|kg|buy;Lighter fluid|1|L|buy;Lighter|2|pcs|home;Tongs|1|pcs|home;Skewers|20|pcs|buy;Chicken|3|kg|buy;Beef|2|kg|buy;Lamb|2|kg|buy;Sausages|1|kg|buy;Onion|2|kg|buy;Tomato|2|kg|buy;Garlic|0.5|kg|buy;Lemon|1|kg|buy;Mint|1|pcs|buy;Salt|1|pcs|buy;BBQ masala|2|pcs|buy;Cooking oil|1|L|buy;Aluminium foil|2|pcs|buy;Bread|10|pcs|buy;Cutting board|1|pcs|home;Knife|2|pcs|home;Knife sharpener|1|pcs|home;Pans|2|pcs|home;Pot|1|pcs|home;Plates|20|pcs|home;Cups|20|pcs|buy;Spoons|20|pcs|home;Tissue rolls|2|pcs|buy;Trash bags|1|pcs|buy"),
+  mk("food", "Food & drinks", "🥤", "Water|20|L|buy;Juice|4|L|buy;Soft drinks|12|pcs|buy;Milk|2|L|buy;Tea|1|pcs|buy;Coffee|1|pcs|buy;Sugar|1|kg|buy;Bread|10|pcs|buy;Rice|5|kg|buy;Chicken|3|kg|buy;Eggs|30|pcs|buy;Apples|2|kg|buy;Bananas|2|kg|buy;Dates|1|kg|buy;Chips|6|pcs|buy;Biscuits|6|pcs|buy;Cooking oil|1|L|buy;Onion|2|kg|buy;Tomato|2|kg|buy;Ice|5|kg|buy;Kettle|1|pcs|home;Cups|20|pcs|buy"),
+  mk("beach", "Beach & picnic", "🏖️", "Beach umbrella|1|pcs|home;Beach mats|2|pcs|home;Towels|4|pcs|home;Chairs|4|pcs|home;Sunscreen|2|pcs|buy;Cooler box|1|pcs|home;Ice|5|kg|buy;Water|10|L|buy;Fruits|2|kg|buy;Snacks|6|pcs|buy;Sandwiches|10|pcs|buy;Juice|3|L|buy;Football|1|pcs|home;Frisbee|1|pcs|home;Speaker|1|pcs|home;Wet wipes|2|pcs|buy;Tissue rolls|2|pcs|buy;Trash bags|1|pcs|buy;First aid kit|1|pcs|home")
+];
+
+const UNRE = "(kgs?|kilos?|g|gm|gms|grams?|l|ltrs?|liters?|litres?|pcs|pc|pieces?|nos)";
+const normUnit = u => { if (!u) return null; u = u.toLowerCase(); if (u[0] === "k") return "kg"; if (/^(g|gm|gms|gram|grams)$/.test(u)) return "g"; if (u[0] === "l") return "L"; return "pcs"; };
+const LEAD = new RegExp("^(\\d+(?:[.,]\\d+)?)\\s*" + UNRE + "?(?![a-zA-Z])\\s*(?:[x×*]\\s+|of\\s+)?(.+)$", "i");
+const TRAIL = new RegExp("^(.*?)(?:\\s+[xX×*]\\s*|[×*]\\s*|\\s*[:,\\-–]\\s*|\\s+)(\\d+(?:[.,]\\d+)?)\\s*" + UNRE + "?(?![a-zA-Z])\\s*$", "i");
+function parseLine(raw) {
+  const s = String(raw).trim().replace(/^[-*•–]\s*/, "").replace(/^\d+[.)]\s+/, "").trim(); if (!s) return null;
+  let m = s.match(LEAD), name, qty = 1, unit = "pcs", bare = false;
+  if (m) { name = m[3]; qty = num(m[1]); unit = normUnit(m[2]) || "pcs"; bare = !m[2]; }
+  else if ((m = s.match(TRAIL)) && m[1].trim()) { name = m[1]; qty = num(m[2]); unit = normUnit(m[3]) || "pcs"; bare = !m[3]; }
+  else name = s;
+  name = cap(name.replace(/[\s:,\-–]+$/, "").trim()); if (!name) return null;
+  if (!(qty > 0)) qty = 1;
+  return { name, qty, unit, bare };
+}
+function parseList(text, labelMode) {
+  const entries = String(text).split(/\n|;/).map(parseLine).filter(Boolean);
+  const by = new Map();
+  for (const e of entries) { const k = e.name.toLowerCase(); if (!by.has(k)) by.set(k, []); by.get(k).push(e); }
+  const out = [];
+  for (const arr of by.values()) {
+    if (labelMode && arr.length > 1 && arr.every(e => e.bare)) { out.push({ name: arr[0].name, qty: arr.length, unit: "pcs" }); continue; }
+    const byUnit = new Map();
+    for (const e of arr) { const a = byUnit.get(e.unit); if (a) a.qty += e.qty; else byUnit.set(e.unit, { name: e.name, qty: e.qty, unit: e.unit }); }
+    out.push(...byUnit.values());
+  }
+  return out.map(e => ({ ...e, tag: guessTag(e.name) }));
+}
+
+/* ===================== GROCERIES ===================== */
+let addCat = "all", addQ = "", prodCat = "all", prodQ = "";
+
+function lineCost(i) {
+  const p = Number(i.price); if (!(p > 0)) return null;
+  const q = Number(i.qty) || 0;
+  return p * (i.unit === "g" ? q / 1000 : q);
+}
+const priceLabel = (p, u) => u === "pcs" || !u ? `${money(p)} each` : u === "L" ? `${money(p)}/L` : `${money(p)}/kg`;
+const priceFieldLabel = u => u === "pcs" ? "Price per piece" : u === "L" ? "Price per litre" : "Price per kg";
+function totals() {
+  let planned = 0, spent = 0, missing = 0;
+  for (const i of items) {
+    const c = lineCost(i);
+    if (c == null) { missing++; continue; }
+    planned += c; if (i.checked) spent += c;
+  }
+  return { planned, spent, missing };
+}
+const costSub = i => {
+  const c = lineCost(i);
+  return c == null ? "" : `${priceLabel(i.price, i.unit)} · <b>${money(c)} ${CUR}</b>`;
+};
+const prodEmoji = p => p.emoji || emojiFor(p.name, p.cat);
+const unitOf = p => p.unit || catOf(p.cat).unit;
+
+async function addToList(p) {
+  if (items.some(i => i.id === p.id)) { toast("Already on your list"); return; }
+  const unit = unitOf(p);
+  const data = { name: p.name, cat: p.cat, qty: UNITS[unit].def, unit, checked: false, addedAt: Date.now() };
+  if (p.price > 0) data.price = p.price;
+  try { await setDoc(docRef("items", p.id), data); toast(p.name + " added"); } catch (e) { fail(e); }
+}
+async function changeQty(id, dir) {
+  const i = items.find(x => x.id === id); if (!i) return;
+  const st = UNITS[i.unit].step;
+  const q = Math.max(st, Math.round((i.qty + dir * st) * 1000) / 1000);
+  try { await updateDoc(docRef("items", id), { qty: q }); } catch (e) { fail(e); }
+}
+async function tickItem(id) {
+  const i = items.find(x => x.id === id); if (!i) return;
+  try { await updateDoc(docRef("items", id), { checked: !i.checked }); } catch (e) { fail(e); }
+}
+
+/* ---------- ADD tab ---------- */
+function renderAdd() {
+  if (!$("#q")) {
+    view.innerHTML = `<div class="searchbar glass">${ICON.search}<input id="q" type="search" placeholder="Search products" autocomplete="off" autocapitalize="none" enterkeyhint="search"><button class="clr hidden" id="qx" aria-label="Clear search">${ICON.x}</button></div>
+      <div class="chips" id="chips"></div><div id="results"></div>`;
+    $("#q").value = addQ;
+    $("#q").addEventListener("input", e => { addQ = e.target.value; $("#qx").classList.toggle("hidden", !addQ); paintResults(); });
+    $("#qx").addEventListener("click", () => { addQ = ""; $("#q").value = ""; $("#qx").classList.add("hidden"); paintResults(); $("#q").focus(); });
+  }
+  $("#qx").classList.toggle("hidden", !addQ);
+  $("#chips").innerHTML = [{ id: "all", icon: "✨" }, ...CATS].map(c =>
+    `<button class="chip ${addCat === c.id ? "on" : ""}" data-act="cat" data-cat="${esc(c.id)}"><span>${c.icon}</span>${c.id === "all" ? "All" : esc(c.id)}</button>`).join("");
+  paintResults();
+}
+function tileHtml(p, showCat) {
+  const on = items.find(i => i.id === p.id), c = catOf(p.cat);
+  return `<button class="tile ${on ? "on" : ""}" data-act="add" data-pid="${p.id}" style="--c:${c.color}">
+    <span class="plate">${prodEmoji(p)}</span>
+    <span class="tn">${esc(p.name)}</span>
+    <span class="tp">${p.price > 0 ? priceLabel(p.price, unitOf(p)) : showCat ? esc(p.cat) : "&nbsp;"}</span>
+    <span class="plus">${on ? ICON.check : ICON.plus}</span>${on ? `<span class="qb">${amt(on.qty, on.unit)}</span>` : ""}</button>`;
+}
+function paintResults() {
+  const box = $("#results"); if (!box) return;
+  if (!loaded.products) { box.innerHTML = `<div class="empty"><div class="spin"></div></div>`; return; }
+  if (!products.length) {
+    box.innerHTML = `<div class="empty glass"><div class="big">📦</div><h3>Your product list is empty</h3><p>Load 160+ ready-made products, or create your own.</p>
+      <div class="actions stack"><button class="btn primary" data-act="seed">Load starter products</button><button class="btn" data-act="newprod">Create a product</button></div></div>`; return;
+  }
+  let list = products.filter(p => (addCat === "all" || p.cat === addCat) && matchesAll(p.name, addQ));
+  list.sort((a, b) => a.name.localeCompare(b.name));
+  let html = "";
+  const q = addQ.trim();
+  if (q && !products.some(p => p.name.toLowerCase() === q.toLowerCase()))
+    html += `<button class="newtile glass" data-act="newprod" data-name="${esc(q)}"><span class="ico">${ICON.plus}</span><span>Create “${esc(cap(q))}” as a new product</span></button>`;
+  if (!list.length) { box.innerHTML = html + (q ? "" : `<div class="empty"><p>Nothing in this category yet.</p></div>`); return; }
+  if (addCat === "all" && !q) {
+    for (const c of CATS) {
+      const ps = list.filter(p => p.cat === c.id); if (!ps.length) continue;
+      html += `<h3 class="sec"><span>${c.icon}</span>${esc(c.id)}<em>${ps.length}</em></h3><div class="grid">${ps.map(p => tileHtml(p, false)).join("")}</div>`;
+    }
+  } else html += `<div class="grid">${list.map(p => tileHtml(p, true)).join("")}</div>`;
+  box.innerHTML = html;
+}
+
+/* ---------- LIST tab ---------- */
+function renderList() {
+  if (!loaded.items) { view.innerHTML = `<div class="empty"><div class="spin"></div></div>`; return; }
+  if (!items.length) {
+    view.innerHTML = `<div class="empty glass"><div class="big">🧺</div><h3>This week's list is empty</h3><p>Browse your products and tap to add.</p><div class="actions"><button class="btn primary" data-tab="add">Add products</button></div></div>`; return;
+  }
+  const t = totals();
+  let html = `<section class="summary glass"><div><b>${items.length}</b><span>${items.length === 1 ? "item" : "items"}</span></div>`;
+  if (t.planned > 0) html += `<div><b>${money(t.planned)}</b><span>${CUR} estimated</span></div>`;
+  if (budget > 0) html += `<div class="${budget - t.planned < 0 ? "bad" : ""}"><b>${money(budget - t.planned)}</b><span>${CUR} budget left</span></div>`;
+  html += `</section>`;
+  html += catPanels(items, i => `<div class="row" style="--c:${catOf(i.cat).color}">
+    <button class="rmain" data-act="edit" data-id="${i.id}"><span class="em">${emojiFor(i.name, i.cat)}</span><span class="rt"><b>${esc(i.name)}</b><small>${costSub(i)}</small></span></button>
+    <div class="stepper"><button data-act="dec" data-id="${i.id}" aria-label="Less">${ICON.minus}</button><span>${amt(i.qty, i.unit)}</span><button data-act="inc" data-id="${i.id}" aria-label="More">${ICON.plus}</button></div></div>`);
+  view.innerHTML = html;
+}
+function catPanels(list, rowFn) {
+  let html = "";
+  for (const c of CATS) {
+    const ls = list.filter(i => (CATS.some(x => x.id === i.cat) ? i.cat : "Other") === c.id).sort((a, b) => a.name.localeCompare(b.name));
+    if (!ls.length) continue;
+    html += `<section class="panel glass"><h3 class="ph" style="--c:${c.color}"><span>${c.icon}</span>${esc(c.id)}<em>${ls.length}</em></h3>${ls.map(rowFn).join("")}</section>`;
+  }
+  return html;
+}
+
+/* ---------- SHOP tab ---------- */
+function renderShop() {
+  if (!loaded.items) { view.innerHTML = `<div class="empty"><div class="spin"></div></div>`; return; }
+  if (!items.length) {
+    view.innerHTML = `<div class="empty glass"><div class="big">🛒</div><h3>Nothing to shop yet</h3><p>Add products first, then come back here at the supermarket.</p><div class="actions"><button class="btn primary" data-tab="add">Add products</button></div></div>`; return;
+  }
+  const done = items.filter(i => i.checked).length, n = items.length, pct = done / n;
+  const t = totals(), C = 2 * Math.PI * 38;
+  const left = budget - t.spent, hasMoney = t.planned > 0 || budget > 0;
+  let html = `<section class="hero glass"><div class="ring"><svg viewBox="0 0 90 90"><circle cx="45" cy="45" r="38" class="rb"/><circle cx="45" cy="45" r="38" class="rf" style="stroke-dasharray:${C.toFixed(1)};stroke-dashoffset:${(C * (1 - pct)).toFixed(1)}"/></svg><b>${done}<small>/${n}</small></b></div>
+    <div class="hx"><h2>${done === n ? "All done!" : `${n - done} left to buy`}</h2><p>${done} of ${n} in the basket</p>
+    <button class="btn sm" data-act="budget">${budget > 0 ? `Budget ${money(budget)} ${CUR}` : "Set a budget"}</button></div></section>`;
+  if (hasMoney) {
+    html += `<section class="stats glass"><div><span>Spent</span><b>${money(t.spent)}</b></div><div><span>List total</span><b>${money(t.planned)}</b></div>${budget > 0 ? `<div class="${left < 0 ? "bad" : "good"}"><span>${left < 0 ? "Over by" : "Left"}</span><b>${money(Math.abs(left))}</b></div>` : ""}`;
+    if (budget > 0) html += `<div class="bar"><i style="width:${Math.min(100, t.spent / budget * 100)}%" class="${t.spent > budget ? "over" : ""}"></i></div>`;
+    html += `</section>`;
+  }
+  const open = items.filter(i => !i.checked), closed = items.filter(i => i.checked);
+  const row = i => { const c = lineCost(i); return `<button class="row shoprow ${i.checked ? "done" : ""}" data-act="tick" data-id="${i.id}" style="--c:${catOf(i.cat).color}">
+    <span class="chk">${i.checked ? ICON.check : ""}</span><span class="em">${emojiFor(i.name, i.cat)}</span><span class="rt"><b>${esc(i.name)}</b><small>${amt(i.qty, i.unit)}${c == null ? "" : ` · ${priceLabel(i.price, i.unit)}`}</small></span>${c == null ? "" : `<span class="cost">${money(c)}</span>`}</button>`; };
+  html += catPanels(open, row);
+  if (closed.length) html += `<h3 class="sec"><span>✅</span>In the basket<em>${closed.length}</em></h3>` + catPanels(closed, row);
+  html += `<div class="actions stack fin"><button class="btn primary big" data-act="finish">Complete shopping &amp; start new week</button></div>`;
+  view.innerHTML = html;
+}
+function openBudget() {
+  openSheet(`${sheetHead("Weekly budget", "Optional. Leave empty for no budget.")}
+    <form id="bf"><label>Budget (${CUR})<input id="bv" type="number" inputmode="decimal" step="any" min="0" value="${budget > 0 ? budget : ""}" placeholder="e.g. 500"></label>
+    <div class="actions"><button type="button" class="btn" data-close>Cancel</button><button class="btn primary" type="submit">Save</button></div></form>`, d => {
+    $("#bf", d).addEventListener("submit", async e => {
+      e.preventDefault(); const v = num($("#bv", d).value);
+      try { await setDoc(docRef("settings", "main"), { budget: v > 0 ? v : 0 }, { merge: true }); closeSheet(); } catch (er) { fail(er); }
+    });
+  });
+}
+function openFinish() {
+  const t = totals(), left = items.filter(i => !i.checked).length, bought = items.length - left;
+  openSheet(`${sheetHead("Complete this week?", "The list is saved to History. Your products stay.")}
+    <div class="sumline"><span>Bought</span><b>${bought} of ${items.length}</b></div>
+    ${t.planned > 0 ? `<div class="sumline"><span>Spent</span><b>${money(t.spent)} ${CUR}</b></div>` : ""}
+    ${left ? `<label class="switch"><input type="checkbox" id="carry" checked><span class="sw"></span><span>Keep the ${left} unbought ${left === 1 ? "item" : "items"} on next week's list</span></label>` : ""}
+    <div class="actions"><button class="btn" data-close>Not yet</button><button class="btn primary" id="go">Complete week</button></div>`, d => {
+    $("#go", d).addEventListener("click", async () => {
+      const carry = left ? $("#carry", d).checked : false;
+      const snap = items.map(i => ({ pid: i.id, name: i.name, cat: i.cat, qty: i.qty, unit: i.unit, checked: !!i.checked, ...(i.price > 0 ? { price: i.price } : {}) }));
+      try {
+        const b = writeBatch(db);
+        b.set(docRef("history", "w" + Date.now()), { completedAt: Date.now(), total: items.length, bought, spent: Math.round(t.spent * 100) / 100, planned: Math.round(t.planned * 100) / 100, budget, items: snap });
+        for (const i of items) if (!carry || i.checked) b.delete(docRef("items", i.id));
+        await b.commit(); closeSheet(); toast("Week saved. Fresh list ready."); tab = "add"; schedule();
+      } catch (e) { fail(e); }
+    });
+  });
+}
+
+/* ---------- item edit ---------- */
+function openItemDialog(id) {
+  const i = items.find(x => x.id === id); if (!i) return;
+  openSheet(`${sheetHead(`${emojiFor(i.name, i.cat)} ${esc(i.name)}`, esc(i.cat))}
+    <form id="itf"><div class="two"><label>Amount<input id="iq" type="number" inputmode="decimal" step="any" min="0" value="${fmtNum(i.qty)}"></label>
+    <label>Unit<select id="iu">${unitOptions(i.unit)}</select></label></div>
+    <label><span id="ipl">${priceFieldLabel(i.unit)} (${CUR}, optional)</span><input id="ip" type="number" inputmode="decimal" step="any" min="0" value="${i.price > 0 ? i.price : ""}" placeholder="e.g. 12.50"></label>
+    <p class="calc" id="icost"></p>
+    <div class="actions"><button type="button" class="btn danger" id="rm">Remove</button><button class="btn primary" type="submit">Save</button></div></form>`, d => {
+    const upd = () => {
+      const u = $("#iu", d).value; $("#ipl", d).textContent = `${priceFieldLabel(u)} (${CUR}, optional)`;
+      const c = lineCost({ qty: num($("#iq", d).value), unit: u, price: num($("#ip", d).value) });
+      $("#icost", d).innerHTML = c == null ? "" : `${amt(num($("#iq", d).value) || 0, u)} × ${priceLabel(num($("#ip", d).value), u)} = <b>${money(c)} ${CUR}</b>`;
+    };
+    ["input", "change"].forEach(ev => $("#itf", d).addEventListener(ev, upd)); upd();
+    $("#rm", d).addEventListener("click", async () => { try { await deleteDoc(docRef("items", id)); closeSheet(); } catch (e) { fail(e); } });
+    $("#itf", d).addEventListener("submit", async e => {
+      e.preventDefault();
+      const q = num($("#iq", d).value); if (!(q > 0)) return toast("Enter an amount");
+      const p = num($("#ip", d).value);
+      try { await updateDoc(docRef("items", id), { qty: q, unit: $("#iu", d).value, price: p > 0 ? p : deleteField() }); closeSheet(); } catch (er) { fail(er); }
+    });
+  });
+}
+
+/* ---------- PRODUCTS tab ---------- */
+function renderProducts() {
+  if (!$("#pq")) {
+    view.innerHTML = `<div class="searchbar glass">${ICON.search}<input id="pq" type="search" placeholder="Search your products" autocomplete="off" autocapitalize="none"></div>
+      <div class="chips" id="pchips"></div><div id="plist"></div>`;
+    $("#pq").value = prodQ;
+    $("#pq").addEventListener("input", e => { prodQ = e.target.value; paintProducts(); });
+  }
+  $("#pchips").innerHTML = [{ id: "all", icon: "✨" }, ...CATS].map(c => `<button class="chip ${prodCat === c.id ? "on" : ""}" data-act="pcat" data-cat="${esc(c.id)}"><span>${c.icon}</span>${c.id === "all" ? "All" : esc(c.id)}</button>`).join("");
+  paintProducts();
+}
+function paintProducts() {
+  const box = $("#plist"); if (!box) return;
+  const list = products.filter(p => (prodCat === "all" || p.cat === prodCat) && matchesAll(p.name, prodQ)).sort((a, b) => a.name.localeCompare(b.name));
+  let html = "";
+  if (!products.length) html += `<div class="empty glass"><div class="big">📦</div><p>No products yet.</p><button class="btn" data-act="seed">Load starter products</button></div>`;
+  else if (!list.length) html += `<div class="empty"><p>No match.</p></div>`;
+  else html += `<section class="panel glass">${list.map(p => `<button class="row" data-act="editprod" data-pid="${p.id}" style="--c:${catOf(p.cat).color}"><span class="em">${prodEmoji(p)}</span><span class="rt"><b>${esc(p.name)}</b><small>${esc(p.cat)}${p.price > 0 ? " · " + priceLabel(p.price, unitOf(p)) : ""}</small></span><span class="dim">${UNITS[unitOf(p)].short}</span></button>`).join("")}</section>`;
+  html += `<p class="foot">${products.length} products · Shopmates ${VERSION}</p>`;
+  box.innerHTML = html;
+}
+function openProductDialog(pid, presetName) {
+  const p = pid ? products.find(x => x.id === pid) : null;
+  const cat0 = p ? p.cat : (addCat !== "all" ? addCat : "Vegetables");
+  openSheet(`${sheetHead(p ? "Edit product" : "New product")}
+    <form id="pf"><label>Name<input id="pn" required maxlength="60" value="${esc(p ? p.name : presetName ? cap(presetName) : "")}" autocomplete="off"></label>
+    <label>Category<select id="pc">${CATS.map(c => `<option ${c.id === cat0 ? "selected" : ""}>${esc(c.id)}</option>`).join("")}</select></label>
+    <div class="two"><label>Usual unit<select id="pu">${unitOptions(p ? unitOf(p) : catOf(cat0).unit)}</select></label>
+    <label><span id="ppl">Price (optional)</span><input id="pp" type="number" inputmode="decimal" step="any" min="0" value="${p && p.price > 0 ? p.price : ""}" placeholder="optional"></label></div>
+    <div class="actions">${p ? `<button type="button" class="btn danger" id="pdel">Delete</button>` : `<button type="button" class="btn" data-close>Cancel</button>`}<button class="btn primary" type="submit">Save</button></div></form>`, d => {
+    const pl = () => $("#ppl", d).textContent = priceFieldLabel($("#pu", d).value) + " (optional)"; pl();
+    $("#pu", d).addEventListener("change", pl);
+    if (!p) $("#pc", d).addEventListener("change", () => { $("#pu", d).value = catOf($("#pc", d).value).unit; pl(); });
+    if (p) $("#pdel", d).addEventListener("click", () => confirmSheet("Delete product?", `“${esc(p.name)}” will be removed from your products. Past history is not changed.`, "Delete", async () => {
+      try { const b = writeBatch(db); b.delete(docRef("products", p.id)); if (items.some(i => i.id === p.id)) b.delete(docRef("items", p.id)); await b.commit(); } catch (e) { fail(e); }
+    }, true));
+    $("#pf", d).addEventListener("submit", async e => {
+      e.preventDefault();
+      const name = cap($("#pn", d).value.trim()); if (!name) return;
+      if (products.some(x => x.name.toLowerCase() === name.toLowerCase() && (!p || x.id !== p.id))) return toast("You already have this product");
+      const price = num($("#pp", d).value);
+      const data = { name, cat: $("#pc", d).value, unit: $("#pu", d).value, price: price > 0 ? price : deleteField() };
+      try {
+        if (p) { await updateDoc(docRef("products", p.id), data); if (items.some(i => i.id === p.id)) await updateDoc(docRef("items", p.id), { name, cat: data.cat }); closeSheet(); }
+        else {
+          const ref = doc(colRef("products")); const clean = { ...data }; if (!(price > 0)) delete clean.price;
+          await setDoc(ref, { ...clean, createdAt: Date.now() }); closeSheet();
+          if (tab === "add") { addQ = ""; const q = $("#q"); if (q) q.value = ""; }
+          toast(name + " created");
+        }
+      } catch (er) { fail(er); }
+    });
+  });
+}
+function openSeedDialog() {
+  const n = Object.values(SEED).reduce((a, l) => a + l.length, 0);
+  confirmSheet("Load starter products?", `This adds ${n} everyday products in 10 categories. You can edit or delete any of them afterwards.`, "Load products", async () => {
+    try {
+      const have = new Set(products.map(p => p.name.toLowerCase()));
+      let b = writeBatch(db), c = 0;
+      for (const [cat, names] of Object.entries(SEED)) for (const name of names) {
+        if (have.has(name.toLowerCase())) continue;
+        b.set(doc(colRef("products")), { name, cat, createdAt: Date.now() }); if (++c % 400 === 0) { await b.commit(); b = writeBatch(db); }
+      }
+      await b.commit(); toast(c + " products added");
+    } catch (e) { fail(e); }
+  });
+}
+
+/* ---------- HISTORY tab ---------- */
+function renderHistory() {
+  if (!loaded.history) { view.innerHTML = `<div class="empty"><div class="spin"></div></div>`; return; }
+  if (!history.length) { view.innerHTML = `<div class="empty glass"><div class="big">🗓️</div><h3>No finished weeks yet</h3><p>When you tap “Complete shopping &amp; start new week”, the list is saved here.</p></div>`; return; }
+  view.innerHTML = [...history].sort((a, b) => b.completedAt - a.completedAt).map(h => {
+    const d = new Date(h.completedAt);
+    return `<details class="week glass"><summary><span class="wd"><b>${d.toLocaleDateString("en-GB", { day: "numeric", month: "short" })}</b><small>${d.getFullYear()}</small></span>
+      <span class="wt"><b>${h.bought} of ${h.total} bought</b><small>${h.spent > 0 ? `${money(h.spent)} ${CUR} spent` : "no prices"}${h.budget > 0 ? ` · budget ${money(h.budget)}` : ""}</small></span></summary>
+      <div class="wbody">${(h.items || []).map(i => `<div class="hrow ${i.checked ? "" : "miss"}"><span>${i.checked ? "✓" : "–"}</span><span>${emojiFor(i.name, i.cat)} ${esc(i.name)}</span><span>${amt(i.qty, i.unit)}</span></div>`).join("")}
+      <button class="btn sm" data-act="reuse" data-hid="${h.id}">Add these to this week's list</button></div></details>`;
+  }).join("");
+}
+async function reuseWeek(hid) {
+  const h = history.find(x => x.id === hid); if (!h) return;
+  try {
+    const b = writeBatch(db); let n = 0;
+    for (const i of h.items || []) {
+      const pid = i.pid || ""; if (!pid || items.some(x => x.id === pid)) continue;
+      b.set(docRef("items", pid), { name: i.name, cat: i.cat, qty: i.qty, unit: i.unit, checked: false, addedAt: Date.now(), ...(i.price > 0 ? { price: i.price } : {}) }); n++;
+    }
+    await b.commit(); toast(n ? n + " items added" : "Everything is already on the list");
+    if (n) { tab = "list"; schedule(); }
+  } catch (e) { fail(e); }
+}
+
+/* ===================== GROUPS ===================== */
+let gMode = "item", gTag = "all", gSugList = [];
+const CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+const genCode = () => { const a = new Uint8Array(12); crypto.getRandomValues(a); return [...a].map(x => CODE_CHARS[x % CODE_CHARS.length]).join(""); };
+const fmtCode = c => c.replace(/(.{4})(?=.)/g, "$1-");
+const normCode = s => String(s || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+const shareUrl = code => location.href.split("#")[0] + "#join=" + code;
+const curGroup = () => groups.find(g => g.id === openGid);
+const gItemRef = id => doc(db, "groups", openGid, "items", id);
+const gEmoji = n => /camp/i.test(n) ? "🏕️" : /beach|sea|swim/i.test(n) ? "🏖️" : /bbq|grill|barbe/i.test(n) ? "🍖" : /trip|travel|tour/i.test(n) ? "🧳" : /picnic|park/i.test(n) ? "🧺" : /party|birthday/i.test(n) ? "🎉" : "🎒";
+const covered = it => Object.values(it.claims || {}).reduce((a, v) => a + (Number(v) || 0), 0);
+const needed = it => Math.max(0, Math.round((it.qty - covered(it)) * 1000) / 1000);
+const pEntry = (g, id) => (g.people || []).find(p => p.id === id);
+function pname(g, id) {
+  const pe = pEntry(g, id); if (pe && pe.guest) return pe.name;
+  const pr = profCache.get(id); return (pr && pr.name) || (pe && pe.name) || id;
+}
+const pav = (g, id, size) => avatar(id, pname(g, id), size);
+const firstName = n => String(n).trim().split(/\s+/)[0];
+const tagLabel = t => t === "home" ? "🏠 From home" : "🛒 Buy";
+const doneWord = t => t === "home" ? "Packed" : "Bought";
+
+/* ----- group list ----- */
+function renderGroupList() {
+  if (!loaded.groups) { view.innerHTML = `<div class="empty"><div class="spin"></div></div>`; return; }
+  if (!groups.length) {
+    view.innerHTML = `<div class="empty glass"><div class="big">🏕️</div><h3>No outings yet</h3><p>Plan a trip with friends: one shared list, and everyone sees who brings what.</p>
+      <div class="actions stack"><button class="btn primary" data-act="newgrp">Create a group</button><button class="btn" data-act="joingrp">Join with a code</button></div></div>`;
+    if (me.kind === "guest") $(".empty .btn.primary", view).remove(); return;
+  }
+  ensureProfiles(groups.flatMap(g => g.members || []).filter(id => !pEntryGuest(id)));
+  view.innerHTML = [...groups].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)).map(g => {
+    const mem = g.members || [];
+    return `<button class="gcard glass" data-act="opengrp" data-gid="${g.id}"><span class="gemo">${gEmoji(g.name)}</span>
+      <span class="gt"><b>${esc(g.name)}</b><small>${mem.length} ${mem.length === 1 ? "person" : "people"} · ${g.owner === me.id ? "created by you" : "by " + esc(pname(g, g.owner))}</small></span>
+      <span class="avs">${mem.slice(0, 4).map(id => pav(g, id, 30)).join("")}${mem.length > 4 ? `<span class="av more" style="width:30px;height:30px">+${mem.length - 4}</span>` : ""}</span></button>`;
+  }).join("");
+}
+const pEntryGuest = id => groups.some(g => (g.people || []).some(p => p.id === id && p.guest));
+
+/* ----- open group ----- */
+function openGroup(gid) {
+  openGid = gid; gItems = []; gReady = false; gMode = "item"; gTag = "all";
+  if (gUnsub) gUnsub();
+  gUnsub = onSnapshot(collection(db, "groups", gid, "items"), s => {
+    gItems = s.docs.map(d => ({ id: d.id, ...d.data() })); gReady = true; schedule();
+  }, e => { gReady = true; fail(e); });
+  viewKey = ""; schedule();
+}
+function closeGroup() { if (gUnsub) gUnsub(); gUnsub = null; openGid = null; gItems = []; viewKey = ""; schedule(); }
+
+function renderGroupView() {
+  const g = curGroup();
+  if (!g) { if (loaded.groups) closeGroup(); else view.innerHTML = `<div class="empty"><div class="spin"></div></div>`; return; }
+  ensureProfiles((g.members || []).filter(id => !(pEntry(g, id) || {}).guest));
+  if (!$("#gin")) {
+    view.innerHTML = `<div class="ghead"><button class="iconbtn" data-act="gback" aria-label="Back to groups">${ICON.back}</button><div class="gtitle"><h2 id="gname"></h2><small id="gsub"></small></div><button class="avstack" data-act="members" id="gav" aria-label="People"></button></div>
+      <section class="summary glass gsum" id="gsum"></section>
+      <form id="gform" class="addbar glass" autocomplete="off"><input id="gin" placeholder='Add an item, e.g. "Water 10 L"' autocapitalize="sentences" enterkeyhint="done"><button class="iconbtn filled" type="submit" aria-label="Add">${ICON.plus}</button></form>
+      <div class="chips sug" id="gsug"></div>
+      <div class="toolrow"><button class="chip" data-act="ideas"><span>💡</span>Ideas lists</button><button class="chip" data-act="paste"><span>📋</span>Paste a list</button></div>
+      <div class="seg2" id="gseg"><button data-act="gmode" data-m="item">By item</button><button data-act="gmode" data-m="person">By person</button></div>
+      <div class="chips" id="gtags"></div><div id="gbody"></div>`;
+    $("#gform").addEventListener("submit", e => { e.preventDefault(); const v = $("#gin").value.trim(); if (!v) return; $("#gin").value = ""; gSugList = []; paintSug(); quickAdd(v); });
+    $("#gin").addEventListener("input", () => { updateSug(); });
+  }
+  $("#gname").textContent = g.name;
+  $("#gsub").textContent = `${(g.members || []).length} people`;
+  $("#gav").innerHTML = (g.members || []).slice(0, 4).map(id => pav(g, id, 30)).join("") + `<span class="add-p">${ICON.plus}</span>`;
+  $$("#gseg button").forEach(b => b.classList.toggle("on", b.dataset.m === gMode));
+  $("#gtags").innerHTML = [["all", "All"], ["buy", "🛒 Buy"], ["home", "🏠 From home"]].map(([k, l]) => `<button class="chip ${gTag === k ? "on" : ""}" data-act="gtag" data-t="${k}">${l}</button>`).join("");
+  paintGroupSummary(g); paintGroupBody(g);
+}
+function paintGroupSummary(g) {
+  const n = gItems.length, done = gItems.filter(i => i.checked).length, open = gItems.filter(i => !i.checked && needed(i) > 0).length;
+  const buy = gItems.filter(i => i.tag !== "home" && !i.checked).length, home = gItems.filter(i => i.tag === "home" && !i.checked).length;
+  $("#gsum").innerHTML = `<div><b>${done}<small>/${n}</small></b><span>done</span></div><div class="${open ? "warn" : ""}"><b>${open}</b><span>need someone</span></div><div><b>${buy}</b><span>🛒 to buy</span></div><div><b>${home}</b><span>🏠 to pack</span></div>`;
+}
+function gRowHtml(it, g, opts = {}) {
+  const need = needed(it), cov = covered(it), mine = opts.person ? Number((it.claims || {})[opts.person]) : 0;
+  const cl = Object.entries(it.claims || {}).filter(([, v]) => v > 0).map(([id, v]) => `<span class="cl">${pav(g, id, 18)}<i>${esc(firstName(pname(g, id)))} ${fmtNum(v)}</i></span>`).join("");
+  let status;
+  if (opts.person) status = `${fmtNum(mine)} of ${fmtNum(it.qty)} ${it.unit === "pcs" ? "" : it.unit}`;
+  else if (need > 0) status = cov > 0 ? `${fmtNum(cov)} of ${fmtNum(it.qty)} covered · <b>${fmtNum(need)} still needed</b>` : `Nobody yet`;
+  else status = "Covered";
+  return `<div class="row grow ${it.checked ? "done" : ""} ${need > 0 && !it.checked ? "need" : ""}">
+    <button class="chk" data-act="gtick" data-id="${it.id}" aria-label="${doneWord(it.tag)}">${it.checked ? ICON.check : ""}</button>
+    <button class="rmain" data-act="gclaim" data-id="${it.id}"><span class="em">${emojiFor(it.name)}</span>
+    <span class="rt"><b>${esc(it.name)}</b><small>${status}</small>${!opts.person && cl ? `<span class="cls">${cl}</span>` : ""}</span>
+    <span class="amt">${opts.person ? "" : amt(it.qty, it.unit)}<span class="tagp ${it.tag === "home" ? "home" : "buy"}">${it.tag === "home" ? "🏠" : "🛒"}</span></span></button>
+    <button class="gear" data-act="gedit" data-id="${it.id}" aria-label="Edit item">${ICON.dots}</button></div>`;
+}
+function paintGroupBody(g) {
+  const box = $("#gbody"); if (!box) return;
+  if (!gReady) { box.innerHTML = `<div class="empty"><div class="spin"></div></div>`; return; }
+  const list = gItems.filter(i => gTag === "all" || (i.tag === "home" ? "home" : "buy") === gTag).sort((a, b) => a.name.localeCompare(b.name));
+  if (!gItems.length) { box.innerHTML = `<div class="empty glass"><div class="big">📝</div><h3>The list is empty</h3><p>Type an item above, paste a list, or pick from an ideas list.</p></div>`; return; }
+  if (!list.length) { box.innerHTML = `<div class="empty"><p>Nothing here.</p></div>`; return; }
+  const panel = (title, cls, rows) => rows ? `<section class="panel glass ${cls || ""}"><h3 class="ph">${title}</h3>${rows}</section>` : "";
+  let html = "";
+  if (gMode === "item") {
+    const open = list.filter(i => !i.checked && needed(i) > 0), cov = list.filter(i => !i.checked && needed(i) <= 0), dn = list.filter(i => i.checked);
+    html += panel(`🙋 Still needed<em>${open.length}</em>`, "needp", open.map(i => gRowHtml(i, g)).join(""));
+    html += panel(`🤝 Covered<em>${cov.length}</em>`, "", cov.map(i => gRowHtml(i, g)).join(""));
+    html += panel(`✅ Done<em>${dn.length}</em>`, "donep", dn.map(i => gRowHtml(i, g)).join(""));
+  } else {
+    const open = list.filter(i => !i.checked && needed(i) > 0);
+    html += panel(`🙋 Nobody yet<em>${open.length}</em>`, "needp", open.map(i => { const nd = needed(i); return gRowHtml({ ...i, qty: nd, claims: {} }, g); }).join(""));
+    const ids = [...(g.members || [])].sort((a, b) => (a === me.id ? -1 : b === me.id ? 1 : pname(g, a).localeCompare(pname(g, b))));
+    for (const id of ids) {
+      const mine = list.filter(i => Number((i.claims || {})[id]) > 0);
+      const title = `<span class="pt">${pav(g, id, 26)}${esc(pname(g, id))}${id === me.id ? " (you)" : ""}</span><em>${mine.length}</em>`;
+      html += panel(title, "", mine.map(i => gRowHtml(i, g, { person: id })).join("")) || `<section class="panel glass"><h3 class="ph"><span class="pt">${pav(g, id, 26)}${esc(pname(g, id))}${id === me.id ? " (you)" : ""}</span><em>0</em></h3><p class="none">Nothing yet</p></section>`;
+    }
+  }
+  box.innerHTML = html;
+}
+
+/* ----- adding items ----- */
+async function addGroupItems(list) {
+  if (!openGid || !list.length) return;
+  const agg = new Map();
+  for (const e of list) { const k = e.name.toLowerCase() + "|" + e.unit; const a = agg.get(k); if (a) a.qty += e.qty; else agg.set(k, { ...e }); }
+  try {
+    const b = writeBatch(db); let created = 0, merged = 0, t = Date.now();
+    for (const e of agg.values()) {
+      const ex = gItems.find(i => i.name.toLowerCase() === e.name.toLowerCase() && i.unit === e.unit);
+      if (ex) { b.update(gItemRef(ex.id), { qty: Math.round((ex.qty + e.qty) * 1000) / 1000 }); merged++; }
+      else { b.set(doc(collection(db, "groups", openGid, "items")), { name: e.name, qty: e.qty, unit: e.unit, tag: e.tag || guessTag(e.name), claims: {}, checked: false, addedBy: me.id, addedAt: t++ }); created++; }
+    }
+    await b.commit();
+    toast(created ? `${created} added${merged ? `, ${merged} updated` : ""}` : `${merged} updated`);
+  } catch (e) { fail(e); }
+}
+function quickAdd(text) {
+  const parts = text.split(/\n|;/).map(parseLine).filter(Boolean);
+  addGroupItems(parts.map(p => ({ name: p.name, qty: p.qty, unit: p.unit, tag: guessTag(p.name) })));
+}
+function suggestPool() {
+  const seen = new Set(), out = [];
+  const push = e => { const k = e.name.toLowerCase(); if (!seen.has(k)) { seen.add(k); out.push(e); } };
+  if (me.kind === "house") products.forEach(p => push({ name: p.name, qty: UNITS[unitOf(p)].def, unit: unitOf(p), tag: "buy" }));
+  [...IDEAS, ...ideasLists].forEach(l => l.items.forEach(push));
+  return out;
+}
+function updateSug() {
+  const v = $("#gin").value.trim();
+  const first = parseLine(v);
+  gSugList = !v ? [] : suggestPool().filter(e => matchesAll(e.name, first ? first.name : v) && !gItems.some(i => i.name.toLowerCase() === e.name.toLowerCase())).slice(0, 5);
+  paintSug();
+}
+function paintSug() { const b = $("#gsug"); if (b) b.innerHTML = gSugList.map((e, i) => `<button class="chip" data-act="gsug" data-i="${i}"><span>${emojiFor(e.name)}</span>${esc(e.name)}</button>`).join(""); }
+
+async function tickG(id) { const it = gItems.find(i => i.id === id); if (!it) return; try { await updateDoc(gItemRef(id), { checked: !it.checked }); } catch (e) { fail(e); } }
+
+/* ----- who takes how many ----- */
+function openClaims(id) {
+  const it = gItems.find(i => i.id === id), g = curGroup(); if (!it || !g) return;
+  const draft = { ...(it.claims || {}) }, old = { ...(it.claims || {}) };
+  const ids = [...(g.members || [])].sort((a, b) => a === me.id ? -1 : b === me.id ? 1 : 0);
+  const st = UNITS[it.unit].step;
+  const sum = () => Object.values(draft).reduce((a, v) => a + (Number(v) || 0), 0);
+  openSheet(`${sheetHead(`${emojiFor(it.name)} ${esc(it.name)}`, `Total needed: <b>${amt(it.qty, it.unit)}</b> · ${tagLabel(it.tag)}`)}
+    <p class="sheet-text">Who takes how many?</p>
+    <div class="claimlist">${ids.map(pid => `<div class="crow"><span class="cp">${pav(g, pid, 34)}<b>${esc(pname(g, pid))}${pid === me.id ? " (you)" : ""}</b></span>
+      <div class="stepper"><button type="button" data-s="-1" data-p="${pid}" aria-label="Less">${ICON.minus}</button><input type="number" inputmode="decimal" step="any" min="0" data-p="${pid}" value="${draft[pid] > 0 ? fmtNum(draft[pid]) : ""}" placeholder="0"><button type="button" data-s="1" data-p="${pid}" aria-label="More">${ICON.plus}</button></div></div>`).join("")}</div>
+    <p class="calc" id="ccov"></p>
+    <div class="actions"><button class="btn" id="crest">I'll take the rest</button><button class="btn primary" id="csave">Save</button></div>`, d => {
+    const info = () => {
+      const c = sum(), n = Math.max(0, Math.round((it.qty - c) * 1000) / 1000);
+      $("#ccov", d).innerHTML = n > 0 ? `${fmtNum(c)} of ${amt(it.qty, it.unit).replace("×", "")} covered · <b class="warnt">${fmtNum(n)} still needed</b>` : c > it.qty ? `Covered, with ${fmtNum(c - it.qty)} extra` : `<b class="goodt">Fully covered</b>`;
+    }; info();
+    const setIn = (pid, v) => { const inp = $(`input[data-p="${pid}"]`, d); inp.value = v > 0 ? fmtNum(v) : ""; };
+    d.addEventListener("input", e => { const p = e.target.dataset && e.target.dataset.p; if (e.target.tagName === "INPUT" && p) { const v = num(e.target.value); if (v > 0) draft[p] = v; else delete draft[p]; info(); } });
+    d.addEventListener("click", e => {
+      const b = e.target.closest("button[data-s]"); if (!b) return;
+      const p = b.dataset.p, cur = Number(draft[p]) || 0, nv = Math.max(0, Math.round((cur + Number(b.dataset.s) * st) * 1000) / 1000);
+      if (nv > 0) draft[p] = nv; else delete draft[p]; setIn(p, nv); info();
+    });
+    $("#crest", d).addEventListener("click", () => { const n = Math.max(0, it.qty - (sum() - (Number(draft[me.id]) || 0))); if (n > 0) draft[me.id] = Math.round(n * 1000) / 1000; else delete draft[me.id]; setIn(me.id, Number(draft[me.id]) || 0); info(); });
+    $("#csave", d).addEventListener("click", async () => {
+      const upd = {};
+      for (const pid of new Set([...Object.keys(old), ...Object.keys(draft)])) {
+        const nv = Number(draft[pid]) || 0, ov = Number(old[pid]) || 0;
+        if (nv === ov) continue; upd["claims." + pid] = nv > 0 ? nv : deleteField();
+      }
+      try { if (Object.keys(upd).length) await updateDoc(gItemRef(id), upd); closeSheet(); } catch (er) { fail(er); }
+    });
+  });
+}
+
+/* ----- edit item ----- */
+function openGItem(id) {
+  const it = gItems.find(i => i.id === id); if (!it) return;
+  openSheet(`${sheetHead(`${emojiFor(it.name)} Edit item`)}
+    <form id="gf"><label>Name<input id="gn" required maxlength="60" value="${esc(it.name)}"></label>
+    <div class="two"><label>Amount<input id="gq" type="number" inputmode="decimal" step="any" min="0" value="${fmtNum(it.qty)}"></label><label>Unit<select id="gu">${unitOptions(it.unit)}</select></label></div>
+    <div class="seg2 tagsel" id="gtg"><button type="button" data-t="buy" class="${it.tag !== "home" ? "on" : ""}">🛒 Buy</button><button type="button" data-t="home" class="${it.tag === "home" ? "on" : ""}">🏠 From home</button></div>
+    <div class="actions"><button type="button" class="btn danger" id="gdel">Delete</button><button class="btn primary" type="submit">Save</button></div></form>`, d => {
+    let tag = it.tag === "home" ? "home" : "buy";
+    $("#gtg", d).addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; tag = b.dataset.t; $$("#gtg button", d).forEach(x => x.classList.toggle("on", x === b)); });
+    $("#gdel", d).addEventListener("click", async () => { try { await deleteDoc(gItemRef(id)); closeSheet(); } catch (e) { fail(e); } });
+    $("#gf", d).addEventListener("submit", async e => {
+      e.preventDefault(); const q = num($("#gq", d).value); if (!(q > 0)) return toast("Enter an amount");
+      try { await updateDoc(gItemRef(id), { name: cap($("#gn", d).value.trim()), qty: q, unit: $("#gu", d).value, tag }); closeSheet(); } catch (er) { fail(er); }
+    });
+  });
+}
+
+/* ----- create / join ----- */
+function openNewGroup() {
+  const friends = [];
+  openSheet(`${sheetHead("New group", "Plan an outing with friends")}
+    <form id="ngf"><label>Group name<input id="ngn" required maxlength="40" placeholder="e.g. Beach weekend" autocomplete="off"></label>
+    <label>Add friends by username<div class="inline"><input id="ngu" placeholder="e.g. rasad" autocapitalize="none" autocorrect="off" spellcheck="false"><button type="button" class="btn" id="nga">Add</button></div></label>
+    <div class="chips wrap" id="ngc"></div><p class="hint">People without a login can join with an invite link after you create the group.</p>
+    <div class="actions"><button type="button" class="btn" data-close>Cancel</button><button class="btn primary" type="submit">Create group</button></div></form>`, d => {
+    const paint = () => $("#ngc", d).innerHTML = friends.map((f, i) => `<span class="chip on">${esc(f.name)}<button type="button" data-rm="${i}" aria-label="Remove">${ICON.x}</button></span>`).join("");
+    const add = async () => {
+      const u = $("#ngu", d).value.trim().toLowerCase().replace(/@.*$/, ""); if (!u) return;
+      if (u === me.id || friends.some(f => f.id === u)) { $("#ngu", d).value = ""; return toast("Already added"); }
+      try {
+        const s = await getDoc(doc(db, "profiles", u));
+        if (!s.exists()) return toast(`“${u}” hasn't opened Shopmates yet. Ask them to sign in once.`);
+        friends.push({ id: u, name: s.data().name || u }); profCache.set(u, s.data()); $("#ngu", d).value = ""; paint();
+      } catch (e) { fail(e); }
+    };
+    $("#nga", d).addEventListener("click", add);
+    $("#ngu", d).addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); add(); } });
+    $("#ngc", d).addEventListener("click", e => { const b = e.target.closest("[data-rm]"); if (b) { friends.splice(+b.dataset.rm, 1); paint(); } });
+    $("#ngf", d).addEventListener("submit", async e => {
+      e.preventDefault();
+      const name = $("#ngn", d).value.trim(); if (!name) return;
+      const pending = $("#ngu", d).value.trim(); if (pending) await add();
+      const code = genCode();
+      try {
+        await setDoc(doc(db, "groups", code), { name, owner: me.id, createdAt: Date.now(), members: [me.id, ...friends.map(f => f.id)], people: [{ id: me.id, name: myName() }, ...friends.map(f => ({ id: f.id, name: f.name }))] });
+        closeSheet(); openGroup(code); toast("Group created");
+      } catch (er) { fail(er); }
+    });
+  });
+}
+async function joinByCode(raw, guestName) {
+  const code = normCode(raw);
+  if (code.length !== 12) { toast("That code should have 12 letters and numbers"); return false; }
+  try {
+    const s = await getDoc(doc(db, "groups", code));
+    if (!s.exists()) { toast("No group found with that code"); return false; }
+    const g = s.data();
+    if (!(g.members || []).includes(me.id)) {
+      const entry = me.kind === "guest" ? { id: me.id, name: guestName || myName(), guest: true } : { id: me.id, name: myName() };
+      await updateDoc(doc(db, "groups", code), { members: arrayUnion(me.id), people: arrayUnion(entry) });
+      toast("You joined “" + g.name + "”");
+    }
+    section = "groups"; openGroup(code); return true;
+  } catch (e) { fail(e); return false; }
+}
+function openJoin() {
+  openSheet(`${sheetHead("Join with a code")}<form id="jf"><label>Group code<input id="jc" placeholder="XXXX-XXXX-XXXX" autocapitalize="characters" autocorrect="off" spellcheck="false" required></label>
+    <div class="actions"><button type="button" class="btn" data-close>Cancel</button><button class="btn primary" type="submit">Join</button></div></form>`, d =>
+    $("#jf", d).addEventListener("submit", async e => { e.preventDefault(); if (await joinByCode($("#jc", d).value)) closeSheet(); }));
+}
+
+/* ----- people, invite, leave ----- */
+async function shareGroup(g) {
+  const url = shareUrl(g.id), text = `Join our outing “${g.name}” on Shopmates`;
+  try { if (navigator.share) { await navigator.share({ title: "Shopmates", text, url }); return; } } catch (e) { if (e && e.name === "AbortError") return; }
+  copyText(url, "Invite link copied");
+}
+async function copyText(t, msg) { try { await navigator.clipboard.writeText(t); toast(msg); } catch (e) { toast("Press and hold to copy: " + t); } }
+function openMembers() {
+  const g = curGroup(); if (!g) return;
+  const owner = g.owner === me.id, house = me.kind === "house";
+  const ids = g.members || [];
+  openSheet(`${sheetHead(esc(g.name), `${ids.length} ${ids.length === 1 ? "person" : "people"}`)}
+    <div class="mlist">${ids.map(id => { const pe = pEntry(g, id) || {}; return `<div class="mrow">${pav(g, id, 38)}<span class="mn"><b>${esc(pname(g, id))}</b><small>${id === g.owner ? "Organiser" : pe.guest ? "Guest" : "@" + esc(id)}${id === me.id ? " · you" : ""}</small></span>${owner && id !== me.id ? `<button class="xbtn sm" data-rmm="${id}" aria-label="Remove">${ICON.x}</button>` : ""}</div>`; }).join("")}</div>
+    ${house ? `<label>Add a friend by username<div class="inline"><input id="mu" placeholder="e.g. rasad" autocapitalize="none" autocorrect="off" spellcheck="false"><button class="btn" id="ma">Add</button></div></label>` : ""}
+    <div class="invite glass"><h3>Invite a guest</h3><p>No login needed. They open the link, type their name, and join.</p>
+      <div class="actions"><button class="btn primary" id="msh">${ICON.share} Share link</button><button class="btn" id="mcp">${ICON.link} Copy link</button></div>
+      <p class="code">Code <b>${fmtCode(g.id)}</b><button class="btn sm" id="mcc">Copy</button></p></div>
+    ${house && owner ? `<button class="btn" id="msv">${ICON.bulb} Save this list as an ideas list</button>` : ""}
+    <div class="actions"><button class="btn danger" id="mex">${owner ? "Delete group" : "Leave group"}</button></div>`, d => {
+    $("#msh", d).addEventListener("click", () => shareGroup(g));
+    $("#mcp", d).addEventListener("click", () => copyText(shareUrl(g.id), "Invite link copied"));
+    $("#mcc", d).addEventListener("click", () => copyText(fmtCode(g.id), "Code copied"));
+    if (house) $("#ma", d).addEventListener("click", async () => {
+      const u = $("#mu", d).value.trim().toLowerCase().replace(/@.*$/, ""); if (!u) return;
+      if (ids.includes(u)) return toast("Already in this group");
+      try {
+        const s = await getDoc(doc(db, "profiles", u));
+        if (!s.exists()) return toast(`“${u}” hasn't opened Shopmates yet. Ask them to sign in once.`);
+        profCache.set(u, s.data());
+        await updateDoc(doc(db, "groups", g.id), { members: arrayUnion(u), people: arrayUnion({ id: u, name: s.data().name || u }) });
+        toast((s.data().name || u) + " added"); closeSheet();
+      } catch (e) { fail(e); }
+    });
+    d.addEventListener("click", async e => {
+      const b = e.target.closest("[data-rmm]"); if (!b) return;
+      const id = b.dataset.rmm, pe = pEntry(g, id);
+      try { await updateDoc(doc(db, "groups", g.id), { members: arrayRemove(id), ...(pe ? { people: arrayRemove(pe) } : {}) }); closeSheet(); } catch (er) { fail(er); }
+    });
+    if ($("#msv", d)) $("#msv", d).addEventListener("click", () => openSaveIdeas(g));
+    $("#mex", d).addEventListener("click", () => owner
+      ? confirmSheet("Delete this group?", `“${esc(g.name)}” and its list will be deleted for everyone.`, "Delete group", async () => {
+        try { const b = writeBatch(db); gItems.forEach(i => b.delete(gItemRef(i.id))); b.delete(doc(db, "groups", g.id)); await b.commit(); closeGroup(); toast("Group deleted"); } catch (e) { fail(e); }
+      }, true)
+      : confirmSheet("Leave this group?", `You will no longer see “${esc(g.name)}”. ${me.kind === "guest" ? "You can come back with the invite link." : "You can rejoin with the code."}`, "Leave", async () => {
+        const pe = pEntry(g, me.id);
+        try { await updateDoc(doc(db, "groups", g.id), { members: arrayRemove(me.id), ...(pe ? { people: arrayRemove(pe) } : {}) }); closeGroup(); } catch (e) { fail(e); }
+      }, true));
+  });
+}
+
+/* ----- ideas lists ----- */
+function openIdeas() {
+  const custom = me.kind === "house" ? ideasLists : [];
+  const card = (l, c) => `<div class="icard glass"><button data-il="${l.id}" class="ib"><span class="ie">${l.emoji || "💡"}</span><span class="it"><b>${esc(l.name)}</b><small>${l.items.length} items</small></span></button>${c ? `<button class="xbtn sm" data-del="${l.id}" aria-label="Delete list">${ICON.trash}</button>` : ""}</div>`;
+  openSheet(`${sheetHead("Ideas lists", "Pick a list, then choose what to add")}
+    <div class="ilist">${IDEAS.map(l => card(l)).join("")}${me.kind === "house" ? `<div class="icard glass"><button class="ib" data-il="__mine"><span class="ie">🧺</span><span class="it"><b>My groceries</b><small>${products.length} products</small></span></button></div>` : ""}${custom.map(l => card(l, true)).join("")}</div>
+    ${me.kind === "house" ? `<p class="hint">Tip: open a group, tap the people button, then “Save this list as an ideas list” to make your own.</p>` : ""}`, d => {
+    d.addEventListener("click", e => {
+      const del = e.target.closest("[data-del]");
+      if (del) { const l = ideasLists.find(x => x.id === del.dataset.del); return confirmSheet("Delete ideas list?", `“${esc(l.name)}” will be removed.`, "Delete", async () => { try { await setDoc(docRef("settings", "ideas"), { lists: ideasLists.filter(x => x.id !== l.id) }); } catch (er) { fail(er); } }, true); }
+      const b = e.target.closest("[data-il]"); if (!b) return;
+      if (b.dataset.il === "__mine") return openPicker("My groceries", products.map(p => ({ name: p.name, qty: UNITS[unitOf(p)].def, unit: unitOf(p), tag: "buy", cat: p.cat })), false, true);
+      const l = [...IDEAS, ...ideasLists].find(x => x.id === b.dataset.il); openPicker(l.name, l.items, true, false);
+    });
+  });
+}
+function openPicker(title, entries, allOn, searchable) {
+  const sel = new Set(allOn ? entries.map((_, i) => i) : []); let q = "";
+  const body = () => {
+    const rows = entries.map((e, i) => ({ e, i })).filter(r => matchesAll(r.e.name, q));
+    let html = "", last = null;
+    for (const { e, i } of rows) {
+      if (e.cat && e.cat !== last) { last = e.cat; html += `<h4 class="ph2">${catOf(e.cat).icon} ${esc(e.cat)}</h4>`; }
+      html += `<button type="button" class="prow ${sel.has(i) ? "on" : ""}" data-i="${i}"><span class="chk">${sel.has(i) ? ICON.check : ""}</span><span class="em">${emojiFor(e.name)}</span><span class="rt"><b>${esc(e.name)}</b></span><span class="dim">${e.cat ? "" : amt(e.qty, e.unit) + " "}${e.tag === "home" ? "🏠" : "🛒"}</span></button>`;
+    }
+    return html || `<p class="none">No match</p>`;
+  };
+  openSheet(`${sheetHead(esc(title))}${searchable ? `<div class="searchbar flat">${ICON.search}<input id="pk" placeholder="Search" autocomplete="off" autocapitalize="none"></div>` : ""}
+    <div class="pickrow"><button class="btn sm" id="pka">Select all</button><button class="btn sm" id="pkn">None</button><button class="btn sm" id="pkb">Back</button></div>
+    <div class="picklist" id="pkl"></div>
+    <div class="actions"><button class="btn primary" id="pkgo"></button></div>`, d => {
+    const paint = () => { $("#pkl", d).innerHTML = body(); const n = sel.size; $("#pkgo", d).textContent = n ? `Add ${n} ${n === 1 ? "item" : "items"}` : "Pick items to add"; $("#pkgo", d).disabled = !n; };
+    paint();
+    if (searchable) $("#pk", d).addEventListener("input", e => { q = e.target.value; paint(); });
+    $("#pkl", d).addEventListener("click", e => { const b = e.target.closest("[data-i]"); if (!b) return; const i = +b.dataset.i; sel.has(i) ? sel.delete(i) : sel.add(i); paint(); });
+    $("#pka", d).addEventListener("click", () => { entries.forEach((e, i) => { if (matchesAll(e.name, q)) sel.add(i); }); paint(); });
+    $("#pkn", d).addEventListener("click", () => { sel.clear(); paint(); });
+    $("#pkb", d).addEventListener("click", openIdeas);
+    $("#pkgo", d).addEventListener("click", async () => { closeSheet(); await addGroupItems([...sel].map(i => ({ name: entries[i].name, qty: entries[i].qty, unit: entries[i].unit, tag: entries[i].tag }))); });
+  });
+}
+function openSaveIdeas(g) {
+  openSheet(`${sheetHead("Save as ideas list", `${gItems.length} items will be saved`)}<form id="sf"><label>List name<input id="sn" required maxlength="40" value="${esc(g.name)}"></label>
+    <div class="actions"><button type="button" class="btn" data-close>Cancel</button><button class="btn primary" type="submit">Save list</button></div></form>`, d =>
+    $("#sf", d).addEventListener("submit", async e => {
+      e.preventDefault();
+      const l = { id: "c" + Date.now(), name: $("#sn", d).value.trim(), emoji: gEmoji(g.name), items: gItems.map(i => ({ name: i.name, qty: i.qty, unit: i.unit, tag: i.tag === "home" ? "home" : "buy" })) };
+      try { await setDoc(docRef("settings", "ideas"), { lists: [...ideasLists, l] }); closeSheet(); toast("Ideas list saved"); } catch (er) { fail(er); }
+    }));
+}
+
+/* ----- paste a list ----- */
+function openPaste() {
+  openSheet(`${sheetHead("Paste a list", "One item per line. Amounts like “Water 10 L” or “2 kg Onion” are understood.")}
+    <textarea id="pt" rows="6" placeholder="Onion 2 kg&#10;Kathi 1&#10;Kathi 2&#10;Kathi 3&#10;Cutting board 3"></textarea>
+    <label class="switch"><input type="checkbox" id="pm" checked><span class="sw"></span><span>Repeated names are separate pieces<br><small>Kathi 1, Kathi 2, Kathi 3 becomes Kathi ×3</small></span></label>
+    <div class="preview" id="pv"></div>
+    <div class="actions"><button class="btn" data-close>Cancel</button><button class="btn primary" id="pgo" disabled>Add items</button></div>`, d => {
+    let parsed = [];
+    const upd = () => {
+      parsed = parseList($("#pt", d).value, $("#pm", d).checked);
+      $("#pv", d).innerHTML = parsed.map(e => `<span class="chip on"><span>${emojiFor(e.name)}</span>${esc(e.name)} <b>${amt(e.qty, e.unit)}</b></span>`).join("");
+      $("#pgo", d).disabled = !parsed.length; $("#pgo", d).textContent = parsed.length ? `Add ${parsed.length} ${parsed.length === 1 ? "item" : "items"}` : "Add items";
+    };
+    $("#pt", d).addEventListener("input", upd); $("#pm", d).addEventListener("change", upd);
+    $("#pgo", d).addEventListener("click", async () => { closeSheet(); await addGroupItems(parsed); });
+  });
+}
+
+/* ----- detailed add (opened by the + button) ----- */
+function openAddGItem() {
+  openSheet(`${sheetHead("Add item")}
+    <form id="af"><label>Name<input id="an" required maxlength="60" autocomplete="off" placeholder="e.g. Water"></label>
+    <div class="two"><label>Amount<input id="aq" type="number" inputmode="decimal" step="any" min="0" value="1"></label><label>Unit<select id="au">${unitOptions("pcs")}</select></label></div>
+    <div class="seg2 tagsel" id="atg"><button type="button" data-t="buy" class="on">🛒 Buy</button><button type="button" data-t="home">🏠 From home</button></div>
+    <div class="actions"><button type="button" class="btn" data-close>Cancel</button><button class="btn primary" type="submit">Add item</button></div></form>`, d => {
+    let tag = "buy", touched = false;
+    $("#atg", d).addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; touched = true; tag = b.dataset.t; $$("#atg button", d).forEach(x => x.classList.toggle("on", x === b)); });
+    $("#an", d).addEventListener("input", () => { if (touched) return; tag = guessTag($("#an", d).value); $$("#atg button", d).forEach(x => x.classList.toggle("on", x.dataset.t === tag)); });
+    $("#af", d).addEventListener("submit", async e => {
+      e.preventDefault(); const q = num($("#aq", d).value); const name = cap($("#an", d).value.trim());
+      if (!name || !(q > 0)) return toast("Enter a name and amount");
+      closeSheet(); await addGroupItems([{ name, qty: q, unit: $("#au", d).value, tag }]);
+    });
+  });
+}
+
+/* ===================== APP SHELL ===================== */
+const VERSION = "2026-12-29.1";
+let pendingJoin = ((location.hash.match(/join=([A-Za-z0-9-]+)/) || [])[1]) || "";
+let promptedProfile = false, bannerTimer = 0;
+
+function fail(e) {
+  console.error(e);
+  const c = e && e.code;
+  if (c === "permission-denied") showBanner("No permission. The Firestore rules may not be published yet (see setup guide, step 4).");
+  else if (c === "unavailable") toast("You're offline. Changes will sync when you're back online.");
+  else toast("Something went wrong: " + ((e && e.message) || e));
+}
+function showBanner(t) { const b = $("#banner"); b.textContent = t; b.classList.remove("hidden"); }
+function hideBanner() { $("#banner").classList.add("hidden"); }
+
+/* ---------- login ---------- */
+function showLogin() {
+  $("#app").classList.add("hidden"); $("#login").classList.remove("hidden");
+  $("#guestForm").classList.toggle("hidden", !pendingJoin);
+  $("#ver").textContent = "Version " + VERSION;
+  if (/iphone|ipad/i.test(navigator.userAgent) && !navigator.standalone) $("#hint").classList.remove("hidden");
+  if (!CONFIGURED) { $("#setup").classList.remove("hidden"); $("#loginForm").classList.add("hidden"); $("#guestForm").classList.add("hidden"); }
+}
+const authMsg = e => {
+  const c = (e && e.code) || "";
+  if (/invalid-credential|wrong-password|user-not-found|invalid-email/.test(c)) return "Wrong username or password.";
+  if (c === "auth/network-request-failed") return "No internet connection.";
+  if (c === "auth/too-many-requests") return "Too many tries. Wait a minute and try again.";
+  if (c === "auth/operation-not-allowed") return "This sign-in method is not switched on in Firebase yet.";
+  return "Could not sign in. " + (c || "");
+};
+$("#loginForm").addEventListener("submit", async e => {
+  e.preventDefault(); const err = $("#lerr"); err.textContent = "";
+  const u = $("#lu").value.trim().toLowerCase().replace(/@.*$/, ""), p = $("#lp").value;
+  if (!/^[a-z0-9_-]{2,20}$/.test(u)) { err.textContent = "Use letters and numbers only."; return; }
+  $("#lbtn").disabled = true;
+  try { await signInWithEmailAndPassword(auth, u + "@" + EMAIL_DOMAIN, p); } catch (er) { err.textContent = authMsg(er); }
+  $("#lbtn").disabled = false;
+});
+$("#guestForm").addEventListener("submit", async e => {
+  e.preventDefault(); const name = $("#gname_in").value.trim(); if (!name) return;
+  lsSet("sm.guest", name); $("#gbtn").disabled = true; $("#gerr").textContent = "";
+  try { await signInAnonymously(auth); } catch (er) { $("#gerr").textContent = authMsg(er); }
+  $("#gbtn").disabled = false;
+});
+
+/* ---------- session ---------- */
+function teardown() {
+  unsubs.forEach(u => { try { u(); } catch (e) { } }); unsubs = [];
+  if (gUnsub) { gUnsub(); gUnsub = null; }
+  products = []; items = []; history = []; budget = 0; ideasLists = []; groups = []; openGid = null; gItems = [];
+  loaded = {}; profile = null; profileLoaded = false; promptedProfile = false; viewKey = ""; base = null;
+}
+function sub(ref, key, fn) {
+  unsubs.push(onSnapshot(ref, s => { hideBanner(); fn(s); loaded[key] = true; schedule(); }, e => { loaded[key] = true; fail(e); schedule(); }));
+}
+function enterApp() {
+  $("#login").classList.add("hidden"); $("#app").classList.remove("hidden");
+  const house = me.kind === "house";
+  section = house ? "groceries" : "groups"; tab = "add";
+  if (house) {
+    base = ["families", me.id];
+    sub(doc(db, "profiles", me.id), "profile", s => {
+      profile = s.exists() ? s.data() : null; profCache.set(me.id, profile); profileLoaded = true;
+      if (!profile && !promptedProfile) { promptedProfile = true; openProfile(true); }
+    });
+    sub(colRef("products"), "products", s => { products = s.docs.map(d => ({ id: d.id, ...d.data() })); });
+    sub(colRef("items"), "items", s => { items = s.docs.map(d => ({ id: d.id, ...d.data() })); });
+    sub(colRef("history"), "history", s => { history = s.docs.map(d => ({ id: d.id, ...d.data() })); });
+    sub(docRef("settings", "main"), "budget", s => { budget = s.exists() ? Number(s.data().budget) || 0 : 0; });
+    sub(docRef("settings", "ideas"), "ideas", s => { ideasLists = s.exists() ? (s.data().lists || []) : []; });
+  }
+  sub(query(collection(db, "groups"), where("members", "array-contains", me.id)), "groups", s => { groups = s.docs.map(d => ({ id: d.id, ...d.data() })); });
+  clearTimeout(bannerTimer);
+  bannerTimer = setTimeout(() => { if (!loaded.groups) showBanner("Can't reach the database. Check your internet connection."); }, 8000);
+  processJoin();
+  schedule();
+}
+function processJoin() {
+  if (!pendingJoin || !me) return;
+  const code = pendingJoin; pendingJoin = ""; window.history.replaceState(null, "", location.pathname + location.search);
+  if (me.kind === "house") joinByCode(code);
+  else if (lsGet("sm.guest")) joinByCode(code, lsGet("sm.guest"));
+  else openSheet(`${sheetHead("Join the outing", "What's your name?")}<form id="gnf"><label>Your name<input id="gnn" required maxlength="30" autocomplete="off"></label><div class="actions"><button class="btn primary" type="submit">Join</button></div></form>`, d =>
+    $("#gnf", d).addEventListener("submit", async e => { e.preventDefault(); lsSet("sm.guest", $("#gnn", d).value.trim()); closeSheet(); joinByCode(code, lsGet("sm.guest")); }), true);
+}
+window.addEventListener("hashchange", () => {
+  const m = location.hash.match(/join=([A-Za-z0-9-]+)/); if (!m) return;
+  pendingJoin = m[1]; if (me) processJoin(); else showLogin();
+});
+if (CONFIGURED) {
+  onAuthStateChanged(auth, user => {
+    teardown();
+    if (!user) { me = null; showLogin(); return; }
+    me = user.isAnonymous ? { kind: "guest", id: user.uid } : { kind: "house", id: user.email.split("@")[0] };
+    enterApp();
+  });
+} else showLogin();
+
+/* ---------- chrome ---------- */
+const TITLES = { add: "Add items", list: "This week", shop: "Shopping", products: "Products", history: "History" };
+function paintChrome() {
+  const house = me.kind === "house";
+  $("#title").textContent = section === "groups" ? "Outings" : TITLES[tab];
+  const nm = myName();
+  $("#who").innerHTML = `${house ? "Logged in" : "Guest"}: <b>${esc(nm)}</b>`;
+  $("#me").innerHTML = avatar(me.id, nm, 40);
+  $("#seg").classList.toggle("hidden", !house);
+  $$("#seg button").forEach(b => b.classList.toggle("on", b.dataset.section === section));
+  const left = items.filter(i => !i.checked).length;
+  const dk = (attr, key, on, icon, label, badge) => `<button class="dk ${on ? "on" : ""}" ${attr}="${key}"><span class="ind">${icon}${badge ? `<i class="bd">${badge}</i>` : ""}</span><span>${label}</span></button>`;
+  $("#dock").innerHTML = section === "groceries"
+    ? dk("data-tab", "add", tab === "add", ICON.grid, "Add") + dk("data-tab", "list", tab === "list", ICON.list, "List", items.length || "") + dk("data-tab", "shop", tab === "shop", ICON.cart, "Shop", left || "") + dk("data-tab", "products", tab === "products", ICON.box, "Products") + dk("data-tab", "history", tab === "history", ICON.clock, "History")
+    : dk("data-dk", "groups", !openGid, ICON.users, "Groups") + dk("data-dk", "join", false, ICON.link, "Join") + dk("data-dk", "me", false, ICON.user, "Profile");
+  // floating action button: the main action of each screen
+  let fab = null;
+  if (section === "groceries") fab = ({ add: ["New product", "plus"], list: ["Add items", "plus"], products: ["New product", "plus"] })[tab];
+  else if (openGid) fab = ["Add item", "plus"]; else if (house) fab = ["New group", "plus"];
+  const f = $("#fab"); f.classList.toggle("hidden", !fab); if (fab) f.innerHTML = ICON[fab[1]] + `<span>${fab[0]}</span>`;
+}
+function render() {
+  if (!me) return;
+  paintChrome();
+  const key = section + "|" + tab + "|" + openGid;
+  if (key !== viewKey) { view.innerHTML = ""; viewKey = key; }
+  if (section === "groups") return openGid ? renderGroupView() : renderGroupList();
+  ({ add: renderAdd, list: renderList, shop: renderShop, products: renderProducts, history: renderHistory })[tab]();
+}
+
+/* ---------- profile ---------- */
+function openProfile(forced) {
+  const house = me.kind === "house";
+  let photo = house && profile ? profile.photo || "" : "";
+  const nm0 = house ? (profile && profile.name) || "" : lsGet("sm.guest") || "";
+  openSheet(`${sheetHead(forced ? "Welcome to Shopmates" : "Your profile", forced ? "Tell your friends who you are" : house ? "@" + esc(me.id) : "Guest")}
+    <div class="pf"><div class="pfav" id="pfav"></div>${house ? `<div class="pfb"><label class="btn sm" for="pfile">${ICON.camera} Choose photo</label><input id="pfile" type="file" accept="image/*" hidden><button class="btn sm" id="pfrm" type="button">Remove</button></div>` : ""}</div>
+    <form id="pff"><label>Full name<input id="pfn" required maxlength="40" value="${esc(nm0)}" placeholder="e.g. Rasad Ahmed" autocomplete="off"></label>
+    <p class="hint">${house ? "Your name and photo are shown to the people you share lists with. Photos are made small automatically." : "Your name is shown to the people in this outing."}</p>
+    <div class="actions">${forced ? "" : `<button type="button" class="btn danger" id="pfout">${ICON.out} Sign out</button>`}<button class="btn primary" type="submit">${forced ? "Continue" : "Save"}</button></div></form>`, d => {
+    const paintAv = () => { $("#pfav", d).innerHTML = photo ? `<span class="av" style="width:92px;height:92px"><img alt="" src="${esc(photo)}"></span>` : avatar(me.id, $("#pfn", d).value || me.id, 92); };
+    paintAv(); $("#pfn", d).addEventListener("input", () => { if (!photo) paintAv(); });
+    if (house) {
+      $("#pfile", d).addEventListener("change", async e => { const f = e.target.files[0]; if (!f) return; try { photo = await photoToDataUrl(f); paintAv(); } catch (er) { toast("Could not read that photo"); } });
+      $("#pfrm", d).addEventListener("click", () => { photo = ""; paintAv(); });
+    }
+    if (!forced) $("#pfout", d).addEventListener("click", () => me.kind === "guest"
+      ? confirmSheet("Leave Shopmates?", "As a guest you will lose access to your outings unless you open the invite link again.", "Leave", () => signOut(auth), true)
+      : (closeSheet(), signOut(auth)));
+    $("#pff", d).addEventListener("submit", async e => {
+      e.preventDefault(); const name = $("#pfn", d).value.trim(); if (!name) return;
+      try {
+        if (house) await setDoc(doc(db, "profiles", me.id), { name, photo, updatedAt: Date.now() });
+        else { lsSet("sm.guest", name); }
+        closeSheet(); schedule();
+      } catch (er) { fail(er); }
+    });
+  }, forced);
+}
+
+/* ---------- events ---------- */
+document.addEventListener("click", e => {
+  const t = e.target.closest("[data-act],[data-tab],[data-section],[data-dk]"); if (!t || dlg.contains(t) || !me) return;
+  const d = t.dataset;
+  if (d.section) { section = d.section; openGid && closeGroup(); viewKey = ""; return schedule(); }
+  if (d.tab) { tab = d.tab; section = "groceries"; viewKey = ""; window.scrollTo(0, 0); return schedule(); }
+  if (d.dk) {
+    if (d.dk === "groups") { if (openGid) closeGroup(); else window.scrollTo({ top: 0, behavior: "smooth" }); return; }
+    return d.dk === "join" ? openJoin() : openProfile(false);
+  }
+  const id = d.id, pid = d.pid;
+  switch (d.act) {
+    case "cat": addCat = d.cat; return renderAdd();
+    case "pcat": prodCat = d.cat; return renderProducts();
+    case "add": return addToList(products.find(p => p.id === pid));
+    case "seed": return openSeedDialog();
+    case "newprod": return openProductDialog(null, d.name);
+    case "editprod": return openProductDialog(pid);
+    case "edit": return openItemDialog(id);
+    case "inc": return changeQty(id, 1);
+    case "dec": return changeQty(id, -1);
+    case "tick": return tickItem(id);
+    case "budget": return openBudget();
+    case "finish": return openFinish();
+    case "reuse": return reuseWeek(d.hid);
+    case "profile": return openProfile(false);
+    case "fab": return section === "groceries" ? (tab === "list" ? (tab = "add", viewKey = "", schedule()) : openProductDialog(null)) : openGid ? openAddGItem() : openNewGroup();
+    case "opengrp": return openGroup(d.gid);
+    case "newgrp": return openNewGroup();
+    case "joingrp": return openJoin();
+    case "gback": return closeGroup();
+    case "members": return openMembers();
+    case "ideas": return openIdeas();
+    case "paste": return openPaste();
+    case "gmode": gMode = d.m; return renderGroupView();
+    case "gtag": gTag = d.t; return renderGroupView();
+    case "gtick": return tickG(id);
+    case "gclaim": return openClaims(id);
+    case "gedit": return openGItem(id);
+    case "gsug": { const s = gSugList[+d.i]; $("#gin").value = ""; gSugList = []; paintSug(); return s && addGroupItems([s]); }
+  }
+});
+window.addEventListener("online", () => $("#offline").classList.add("hidden"));
+window.addEventListener("offline", () => $("#offline").classList.remove("hidden"));
+if (!navigator.onLine) $("#offline").classList.remove("hidden");
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => { });
+
+</script>
+</body>
+</html>
