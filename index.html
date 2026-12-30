@@ -278,6 +278,11 @@ dialog .toastx{bottom:calc(28px + env(safe-area-inset-bottom))}
 .budgetbox .bad b{color:var(--warn)}.budgetbox .good b{color:var(--good)}
 .hint.nopad{margin:-4px 2px 0}
 
+.lbl{font-size:13.5px;font-weight:600;color:var(--ink2);margin-bottom:-6px}
+.chips.wrap .chip .av{box-shadow:none}
+
+.cl.got{background:color-mix(in srgb,var(--primary) 18%,var(--surface2))}.chk .part{font-size:11px;font-weight:700}.crow .cp small{display:block;opacity:.7;font-weight:500}
+
 </style>
 </head>
 <body>
@@ -464,7 +469,9 @@ function openSheet(html, mount, locked) {
   if (mount) mount(dlg);
 }
 function closeSheet() { sheetLocked = false; if (dlg.open) dlg.close(); }
-dlg.addEventListener("click", e => { if (e.target === dlg && !sheetLocked) closeSheet(); });
+let downOnBackdrop = false;
+dlg.addEventListener("pointerdown", e => { downOnBackdrop = e.target === dlg; });
+dlg.addEventListener("click", e => { if (e.target === dlg && downOnBackdrop && !sheetLocked) closeSheet(); downOnBackdrop = false; });
 dlg.addEventListener("cancel", e => { if (sheetLocked) e.preventDefault(); });
 const sheetHead = (title, sub) => `<div class="shead"><div><h2>${title}</h2>${sub ? `<p>${sub}</p>` : ""}</div><button class="xbtn" data-close aria-label="Close">${ICON.x}</button></div>`;
 function confirmSheet(title, text, okLabel, onOk, danger) {
@@ -890,7 +897,23 @@ async function reuseWeek(hid) {
 }
 
 /* ===================== GROUPS ===================== */
-let gMode = "item", gTag = "all", gSugList = [];
+let gMode = "main", gTag = "all", gSugList = [];
+const GCATS = [
+  { id: "Meat & Fish", icon: "🥩", re: /\b(chicken|beef|lamb|mutton|meat|fish|shrimp|sausage|kebab|tuna|wings?|mince)/i },
+  { id: "Fruits & Veg", icon: "🥬", re: /\b(onion|tomato|potato|garlic|ginger|lemon|lime|mint|coriander|carrot|cucumber|apple|banana|fruit|dates|orange|grape|mango|lettuce|chil+i|salad|vegetable|veg|melon|parsley)/i },
+  { id: "Drinks", icon: "🥤", re: /\b(water|juice|soda|soft drinks?|cola|tea|coffee|milk|ice|drinks?|laban)\b/i },
+  { id: "Food & Snacks", icon: "🍞", re: /\b(rice|bread|oil|sugar|salt|flour|chips|biscuits?|snacks?|eggs?|masala|spices?|sauce|ketchup|noodles?|pasta|cheese|butter|yogh?urt|sandwich(es)?|foil|dates|food)/i },
+  { id: "Cooking gear", icon: "🍳", re: /\b(pans?|pots?|knife|knives|cutting board|board|sharpener|tongs?|grill|skewers?|kathi|satti|plates?|sahan|cups?|spoons?|forks?|stove|cylinder|kettle|charcoal|lighter|matches|firewood|gas|bbq)/i },
+  { id: "Camping gear", icon: "⛺", re: /\b(tent|chairs?|table|sleeping|mats?|blankets?|lantern|flashlight|torch|power bank|extension|rope|mallet|pegs?|umbrella|towels?|speaker|ball|frisbee|cooler|first aid)/i },
+  { id: "Cleaning & Hygiene", icon: "🧻", re: /\b(trash|garbage|tissues?|wipes?|sunscreen|repellent|soap|toilet|sanitizer|bags?)\b/i },
+  { id: "Other", icon: "📦", re: /$^/ }
+];
+const guessGCat = n => (GCATS.find(c => c.re.test(String(n))) || GCATS[GCATS.length - 1]).id;
+const gcat = it => (GCATS.some(c => c.id === it.cat) ? it.cat : guessGCat(it.name));
+const claimers = it => Object.entries(it.claims || {}).filter(([, v]) => v > 0).map(([k]) => k);
+const gotN = it => claimers(it).filter(k => (it.got || {})[k]).length;
+const isDone = it => { const c = claimers(it); return c.length >= 2 ? gotN(it) === c.length : !!it.checked; };
+const gRank = it => isDone(it) ? 2 : needed(it) > 0 ? 0 : 1;
 const CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const genCode = () => { const a = new Uint8Array(12); crypto.getRandomValues(a); return [...a].map(x => CODE_CHARS[x % CODE_CHARS.length]).join(""); };
 const fmtCode = c => c.replace(/(.{4})(?=.)/g, "$1-");
@@ -931,7 +954,7 @@ const pEntryGuest = id => groups.some(g => (g.people || []).some(p => p.id === i
 
 /* ----- open group ----- */
 function openGroup(gid) {
-  openGid = gid; gItems = []; gReady = false; gMode = "item"; gTag = "all";
+  openGid = gid; gItems = []; gReady = false; gMode = "main"; gTag = "all";
   if (gUnsub) gUnsub();
   gUnsub = onSnapshot(collection(db, "groups", gid, "items"), s => {
     gItems = s.docs.map(d => ({ id: d.id, ...d.data() })); gReady = true; schedule();
@@ -950,7 +973,7 @@ function renderGroupView() {
       <form id="gform" class="addbar glass" autocomplete="off"><input id="gin" placeholder='Add an item, e.g. "Water 10 L"' autocapitalize="sentences" enterkeyhint="done"><button class="iconbtn filled" type="submit" aria-label="Add">${ICON.plus}</button></form>
       <div class="chips sug" id="gsug"></div>
       <div class="toolrow"><button class="chip" data-act="ideas"><span>💡</span>Ideas lists</button><button class="chip" data-act="paste"><span>📋</span>Paste a list</button></div>
-      <div class="seg2" id="gseg"><button data-act="gmode" data-m="item">By item</button><button data-act="gmode" data-m="person">By person</button></div>
+      <div class="seg2" id="gseg"><button data-act="gmode" data-m="main">Main list</button><button data-act="gmode" data-m="person">By person</button><button data-act="gmode" data-m="cat">By category</button></div>
       <div class="chips" id="gtags"></div><div id="gbody"></div>`;
     $("#gform").addEventListener("submit", e => { e.preventDefault(); const v = $("#gin").value.trim(); if (!v) return; $("#gin").value = ""; gSugList = []; paintSug(); quickAdd(v); });
     $("#gin").addEventListener("input", () => { updateSug(); });
@@ -959,23 +982,25 @@ function renderGroupView() {
   $("#gsub").textContent = `${(g.members || []).length} people`;
   $("#gav").innerHTML = (g.members || []).slice(0, 4).map(id => pav(g, id, 30)).join("") + `<span class="add-p">${ICON.plus}</span>`;
   $$("#gseg button").forEach(b => b.classList.toggle("on", b.dataset.m === gMode));
-  $("#gtags").innerHTML = [["all", "All"], ["buy", "🛒 Buy"], ["home", "🏠 From home"]].map(([k, l]) => `<button class="chip ${gTag === k ? "on" : ""}" data-act="gtag" data-t="${k}">${l}</button>`).join("");
+  $("#gtags").innerHTML = [["all", "All"], ["need", "🙋 Needs someone"], ["buy", "🛒 Buy"], ["home", "🏠 From home"]].map(([k, l]) => `<button class="chip ${gTag === k ? "on" : ""}" data-act="gtag" data-t="${k}">${l}</button>`).join("");
   paintGroupSummary(g); paintGroupBody(g);
 }
 function paintGroupSummary(g) {
-  const n = gItems.length, done = gItems.filter(i => i.checked).length, open = gItems.filter(i => !i.checked && needed(i) > 0).length;
-  const buy = gItems.filter(i => i.tag !== "home" && !i.checked).length, home = gItems.filter(i => i.tag === "home" && !i.checked).length;
+  const n = gItems.length, done = gItems.filter(isDone).length, open = gItems.filter(i => !isDone(i) && needed(i) > 0).length;
+  const buy = gItems.filter(i => i.tag !== "home" && !isDone(i)).length, home = gItems.filter(i => i.tag === "home" && !isDone(i)).length;
   $("#gsum").innerHTML = `<div><b>${done}<small>/${n}</small></b><span>done</span></div><div class="${open ? "warn" : ""}"><b>${open}</b><span>need someone</span></div><div><b>${buy}</b><span>🛒 to buy</span></div><div><b>${home}</b><span>🏠 to pack</span></div>`;
 }
 function gRowHtml(it, g, opts = {}) {
   const need = needed(it), cov = covered(it), mine = opts.person ? Number((it.claims || {})[opts.person]) : 0;
-  const cl = Object.entries(it.claims || {}).filter(([, v]) => v > 0).map(([id, v]) => `<span class="cl">${pav(g, id, 18)}<i>${esc(firstName(pname(g, id)))} ${fmtNum(v)}</i></span>`).join("");
+  const multi = claimers(it).length >= 2, dn = isDone(it);
+  const cl = Object.entries(it.claims || {}).filter(([, v]) => v > 0).map(([id, v]) => `<span class="cl ${multi && (it.got || {})[id] ? "got" : ""}">${pav(g, id, 18)}<i>${multi && (it.got || {})[id] ? "✓ " : ""}${esc(firstName(pname(g, id)))} ${fmtNum(v)}</i></span>`).join("");
   let status;
   if (opts.person) status = `${fmtNum(mine)} of ${fmtNum(it.qty)} ${it.unit === "pcs" ? "" : it.unit}`;
   else if (need > 0) status = cov > 0 ? `${fmtNum(cov)} of ${fmtNum(it.qty)} covered · <b>${fmtNum(need)} still needed</b>` : `Nobody yet`;
-  else status = "Covered";
-  return `<div class="row grow ${it.checked ? "done" : ""} ${need > 0 && !it.checked ? "need" : ""}">
-    <button class="chk" data-act="gtick" data-id="${it.id}" aria-label="${doneWord(it.tag)}">${it.checked ? ICON.check : ""}</button>
+  else if (multi) status = dn ? `All ${claimers(it).length} ${doneWord(it.tag).toLowerCase()}` : `Assigned · <b>${gotN(it)} of ${claimers(it).length} ${doneWord(it.tag).toLowerCase()}</b>`;
+  else status = dn ? doneWord(it.tag) : "Assigned";
+  return `<div class="row grow ${dn ? "done" : ""} ${need > 0 && !dn ? "need" : ""}">
+    <button class="chk" data-act="gtick" data-id="${it.id}" aria-label="${doneWord(it.tag)}">${dn ? ICON.check : multi && gotN(it) ? `<small class="part">${gotN(it)}</small>` : ""}</button>
     <button class="rmain" data-act="gclaim" data-id="${it.id}"><span class="em">${emojiFor(it.name)}</span>
     <span class="rt"><b>${esc(it.name)}</b><small>${status}</small>${!opts.person && cl ? `<span class="cls">${cl}</span>` : ""}</span>
     <span class="amt">${opts.person ? "" : amt(it.qty, it.unit)}<span class="tagp ${it.tag === "home" ? "home" : "buy"}">${it.tag === "home" ? "🏠" : "🛒"}</span></span></button>
@@ -984,18 +1009,21 @@ function gRowHtml(it, g, opts = {}) {
 function paintGroupBody(g) {
   const box = $("#gbody"); if (!box) return;
   if (!gReady) { box.innerHTML = `<div class="empty"><div class="spin"></div></div>`; return; }
-  const list = gItems.filter(i => gTag === "all" || (i.tag === "home" ? "home" : "buy") === gTag).sort((a, b) => a.name.localeCompare(b.name));
-  if (!gItems.length) { box.innerHTML = `<div class="empty glass"><div class="big">📝</div><h3>The list is empty</h3><p>Type an item above, paste a list, or pick from an ideas list.</p></div>`; return; }
+  const list = gItems.filter(i => gTag === "all" || (gTag === "need" ? !isDone(i) && needed(i) > 0 : (i.tag === "home" ? "home" : "buy") === gTag));
+  if (!gItems.length) { box.innerHTML = `<div class="empty glass"><div class="big">📝</div><h3>The list is empty</h3><p>Tap Add item, paste a list, or pick from an ideas list.</p></div>`; return; }
   if (!list.length) { box.innerHTML = `<div class="empty"><p>Nothing here.</p></div>`; return; }
   const panel = (title, cls, rows) => rows ? `<section class="panel glass ${cls || ""}"><h3 class="ph">${title}</h3>${rows}</section>` : "";
+  const sorted = arr => [...arr].sort((a, b) => gRank(a) - gRank(b) || a.name.localeCompare(b.name));
   let html = "";
-  if (gMode === "item") {
-    const open = list.filter(i => !i.checked && needed(i) > 0), cov = list.filter(i => !i.checked && needed(i) <= 0), dn = list.filter(i => i.checked);
-    html += panel(`🙋 Still needed<em>${open.length}</em>`, "needp", open.map(i => gRowHtml(i, g)).join(""));
-    html += panel(`🤝 Covered<em>${cov.length}</em>`, "", cov.map(i => gRowHtml(i, g)).join(""));
-    html += panel(`✅ Done<em>${dn.length}</em>`, "donep", dn.map(i => gRowHtml(i, g)).join(""));
+  if (gMode === "main") {
+    html += panel(`📋 Main list<em>${list.length}</em>`, "", sorted(list).map(i => gRowHtml(i, g)).join(""));
+  } else if (gMode === "cat") {
+    for (const c of GCATS) {
+      const ls = list.filter(i => gcat(i) === c.id); if (!ls.length) continue;
+      html += panel(`${c.icon} ${esc(c.id)}<em>${ls.length}</em>`, "", sorted(ls).map(i => gRowHtml(i, g)).join(""));
+    }
   } else {
-    const open = list.filter(i => !i.checked && needed(i) > 0);
+    const open = list.filter(i => !isDone(i) && needed(i) > 0);
     html += panel(`🙋 Nobody yet<em>${open.length}</em>`, "needp", open.map(i => { const nd = needed(i); return gRowHtml({ ...i, qty: nd, claims: {} }, g); }).join(""));
     const ids = [...(g.members || [])].sort((a, b) => (a === me.id ? -1 : b === me.id ? 1 : pname(g, a).localeCompare(pname(g, b))));
     for (const id of ids) {
@@ -1016,8 +1044,8 @@ async function addGroupItems(list) {
     const b = writeBatch(db); let created = 0, merged = 0, t = Date.now();
     for (const e of agg.values()) {
       const ex = gItems.find(i => i.name.toLowerCase() === e.name.toLowerCase() && i.unit === e.unit);
-      if (ex) { b.update(gItemRef(ex.id), { qty: Math.round((ex.qty + e.qty) * 1000) / 1000 }); merged++; }
-      else { b.set(doc(collection(db, "groups", openGid, "items")), { name: e.name, qty: e.qty, unit: e.unit, tag: e.tag || guessTag(e.name), claims: {}, checked: false, addedBy: me.id, addedAt: t++ }); created++; }
+      if (ex) { const u = { qty: Math.round((ex.qty + e.qty) * 1000) / 1000 }; for (const [w, v] of Object.entries(e.claims || {})) u["claims." + w] = ((ex.claims || {})[w] || 0) + v; b.update(gItemRef(ex.id), u); merged++; }
+      else { b.set(doc(collection(db, "groups", openGid, "items")), { name: e.name, qty: e.qty, unit: e.unit, tag: e.tag || guessTag(e.name), cat: e.cat || guessGCat(e.name), claims: e.claims || {}, checked: false, addedBy: me.id, addedAt: t++ }); created++; }
     }
     await b.commit();
     toast(created ? `${created} added${merged ? `, ${merged} updated` : ""}` : `${merged} updated`);
@@ -1025,6 +1053,7 @@ async function addGroupItems(list) {
 }
 function quickAdd(text) {
   const parts = text.split(/\n|;/).map(parseLine).filter(Boolean);
+  if (parts.length === 1) return openAddGItem(parts[0]);
   addGroupItems(parts.map(p => ({ name: p.name, qty: p.qty, unit: p.unit, tag: guessTag(p.name) })));
 }
 function suggestPool() {
@@ -1042,7 +1071,7 @@ function updateSug() {
 }
 function paintSug() { const b = $("#gsug"); if (b) b.innerHTML = gSugList.map((e, i) => `<button class="chip" data-act="gsug" data-i="${i}"><span>${emojiFor(e.name)}</span>${esc(e.name)}</button>`).join(""); }
 
-async function tickG(id) { const it = gItems.find(i => i.id === id); if (!it) return; try { await updateDoc(gItemRef(id), { checked: !it.checked }); } catch (e) { fail(e); } }
+async function tickG(id) { const it = gItems.find(i => i.id === id); if (!it) return; if (claimers(it).length >= 2) return openGot(id); try { await updateDoc(gItemRef(id), { checked: !it.checked }); } catch (e) { fail(e); } }
 
 /* ----- who takes how many ----- */
 function openClaims(id) {
@@ -1087,13 +1116,14 @@ function openGItem(id) {
     <form id="gf"><label>Name<input id="gn" required maxlength="60" value="${esc(it.name)}"></label>
     <div class="two"><label>Amount<input id="gq" type="number" inputmode="decimal" step="any" min="0" value="${fmtNum(it.qty)}"></label><label>Unit<select id="gu">${unitOptions(it.unit)}</select></label></div>
     <div class="seg2 tagsel" id="gtg"><button type="button" data-t="buy" class="${it.tag !== "home" ? "on" : ""}">🛒 Buy</button><button type="button" data-t="home" class="${it.tag === "home" ? "on" : ""}">🏠 From home</button></div>
+    <label>Category<select id="gc">${GCATS.map(c => `<option ${c.id === gcat(it) ? "selected" : ""}>${esc(c.id)}</option>`).join("")}</select></label>
     <div class="actions"><button type="button" class="btn danger" id="gdel">Delete</button><button class="btn primary" type="submit">Save</button></div></form>`, d => {
     let tag = it.tag === "home" ? "home" : "buy";
     $("#gtg", d).addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; tag = b.dataset.t; $$("#gtg button", d).forEach(x => x.classList.toggle("on", x === b)); });
     $("#gdel", d).addEventListener("click", async () => { try { await deleteDoc(gItemRef(id)); closeSheet(); } catch (e) { fail(e); } });
     $("#gf", d).addEventListener("submit", async e => {
       e.preventDefault(); const q = num($("#gq", d).value); if (!(q > 0)) return toast("Enter an amount");
-      try { await updateDoc(gItemRef(id), { name: cap($("#gn", d).value.trim()), qty: q, unit: $("#gu", d).value, tag }); closeSheet(); } catch (er) { fail(er); }
+      try { await updateDoc(gItemRef(id), { name: cap($("#gn", d).value.trim()), qty: q, unit: $("#gu", d).value, tag, cat: $("#gc", d).value }); closeSheet(); } catch (er) { fail(er); }
     });
   });
 }
@@ -1271,26 +1301,58 @@ function openPaste() {
   });
 }
 
-/* ----- detailed add (opened by the + button) ----- */
-function openAddGItem() {
-  openSheet(`${sheetHead("Add item")}
-    <form id="af"><label>Name<input id="an" required maxlength="60" autocomplete="off" placeholder="e.g. Water"></label>
-    <div class="two"><label>Amount<input id="aq" type="number" inputmode="decimal" step="any" min="0" value="1"></label><label>Unit<select id="au">${unitOptions("pcs")}</select></label></div>
-    <div class="seg2 tagsel" id="atg"><button type="button" data-t="buy" class="on">🛒 Buy</button><button type="button" data-t="home">🏠 From home</button></div>
+/* ----- add popup: amount, buy or from home, category, who takes it ----- */
+function openAddGItem(pre) {
+  pre = pre || {};
+  const g = curGroup(); if (!g) return;
+  const ids = [...(g.members || [])].sort((a, b) => a === me.id ? -1 : b === me.id ? 1 : pname(g, a).localeCompare(pname(g, b)));
+  const unit0 = pre.unit || "pcs";
+  openSheet(`${sheetHead("Add item", esc(g.name))}
+    <form id="af"><label>Name<input id="an" required maxlength="60" autocomplete="off" placeholder="e.g. Water" value="${esc(pre.name || "")}"></label>
+    <div class="two"><label>Amount<input id="aq" type="number" inputmode="decimal" step="any" min="0" value="${fmtNum(pre.qty || 1)}"></label><label>Unit<select id="au">${unitOptions(unit0)}</select></label></div>
+    <div class="qp" id="aqp"></div>
+    <div class="seg2 tagsel" id="atg"><button type="button" data-t="buy">🛒 Buy</button><button type="button" data-t="home">🏠 From home</button></div>
+    <label>Category<select id="ac">${GCATS.map(c => `<option>${esc(c.id)}</option>`).join("")}</select></label>
+    <div class="lbl">Who takes it?</div>
+    <div class="chips wrap" id="awho"><button type="button" class="chip on" data-who="">Nobody yet</button>${ids.map(id => `<button type="button" class="chip" data-who="${esc(id)}">${pav(g, id, 22)}${esc(firstName(pname(g, id)))}${id === me.id ? " (you)" : ""}</button>`).join("")}</div>
     <div class="actions"><button type="button" class="btn" data-close>Cancel</button><button class="btn primary" type="submit">Add item</button></div></form>`, d => {
-    let tag = "buy", touched = false;
-    $("#atg", d).addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; touched = true; tag = b.dataset.t; $$("#atg button", d).forEach(x => x.classList.toggle("on", x === b)); });
-    $("#an", d).addEventListener("input", () => { if (touched) return; tag = guessTag($("#an", d).value); $$("#atg button", d).forEach(x => x.classList.toggle("on", x.dataset.t === tag)); });
+    let tag = guessTag(pre.name || ""), who = "", tagTouched = false, catTouched = false;
+    const paintTag = () => $$("#atg button", d).forEach(x => x.classList.toggle("on", x.dataset.t === tag));
+    const chips = () => $("#aqp", d).innerHTML = quickChips($("#au", d).value);
+    paintTag(); chips(); $("#ac", d).value = guessGCat(pre.name || "");
+    $("#au", d).addEventListener("change", chips);
+    $("#aqp", d).addEventListener("click", e => { const b = e.target.closest("[data-q]"); if (b) $("#aq", d).value = b.dataset.q; });
+    $("#atg", d).addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; tagTouched = true; tag = b.dataset.t; paintTag(); });
+    $("#ac", d).addEventListener("change", () => catTouched = true);
+    $("#an", d).addEventListener("input", () => { const v = $("#an", d).value; if (!tagTouched) { tag = guessTag(v); paintTag(); } if (!catTouched) $("#ac", d).value = guessGCat(v); });
+    $("#awho", d).addEventListener("click", e => { const b = e.target.closest("[data-who]"); if (!b) return; who = b.dataset.who; $$("#awho .chip", d).forEach(x => x.classList.toggle("on", x === b)); });
     $("#af", d).addEventListener("submit", async e => {
-      e.preventDefault(); const q = num($("#aq", d).value); const name = cap($("#an", d).value.trim());
-      if (!name || !(q > 0)) return toast("Enter a name and amount");
-      closeSheet(); await addGroupItems([{ name, qty: q, unit: $("#au", d).value, tag }]);
+      e.preventDefault(); const qq = num($("#aq", d).value); const name = cap($("#an", d).value.trim());
+      if (!name || !(qq > 0)) return toast("Enter a name and amount");
+      closeSheet();
+      await addGroupItems([{ name, qty: qq, unit: $("#au", d).value, tag, cat: $("#ac", d).value, claims: who ? { [who]: qq } : {} }]);
     });
   });
 }
 
+/* ----- who has bought / packed it (items shared by several people) ----- */
+function openGot(id) {
+  const it0 = gItems.find(i => i.id === id), g = curGroup(); if (!it0 || !g) return;
+  const ids = claimers(it0), got = { ...(it0.got || {}) }, word = doneWord(it0.tag).toLowerCase();
+  const rows = () => ids.map(pid => `<div class="crow"><span class="cp">${pav(g, pid, 34)}<b>${esc(pname(g, pid))}${pid === me.id ? " (you)" : ""}</b><small>${fmtNum(it0.claims[pid])} ${it0.unit === "pcs" ? "" : it0.unit}</small></span><button type="button" class="chk" data-gp="${pid}" aria-label="${word}">${got[pid] ? ICON.check : ""}</button></div>`).join("");
+  openSheet(`${sheetHead(`${emojiFor(it0.name)} ${esc(it0.name)}`, `Who has ${word} their part?`)}<div class="claimlist" id="gotl">${rows()}</div><div class="actions"><button class="btn" id="gall">Everyone ${word}</button><button class="btn primary" data-close>Done</button></div>`, d => {
+    const save = async upd => { try { await updateDoc(gItemRef(id), upd); } catch (e) { fail(e); } };
+    d.addEventListener("click", e => {
+      const b = e.target.closest("[data-gp]"); if (!b) return;
+      const p = b.dataset.gp; got[p] = !got[p]; if (!got[p]) delete got[p];
+      $("#gotl", d).innerHTML = rows(); save({ ["got." + p]: got[p] ? true : deleteField() });
+    });
+    $("#gall", d).addEventListener("click", () => { const all = ids.every(p => got[p]); const upd = {}; ids.forEach(p => { if (all) { delete got[p]; upd["got." + p] = deleteField(); } else { got[p] = true; upd["got." + p] = true; } }); $("#gotl", d).innerHTML = rows(); save(upd); });
+  });
+}
+
 /* ===================== APP SHELL ===================== */
-const VERSION = "2026-12-30.2";
+const VERSION = "2026-12-30.3";
 let pendingJoin = ((location.hash.match(/join=([A-Za-z0-9-]+)/) || [])[1]) || "";
 let promptedProfile = false, bannerTimer = 0;
 
@@ -1488,7 +1550,7 @@ document.addEventListener("click", e => {
     case "gtick": return tickG(id);
     case "gclaim": return openClaims(id);
     case "gedit": return openGItem(id);
-    case "gsug": { const s = gSugList[+d.i]; $("#gin").value = ""; gSugList = []; paintSug(); return s && addGroupItems([s]); }
+    case "gsug": { const s = gSugList[+d.i]; $("#gin").value = ""; gSugList = []; paintSug(); return s && openAddGItem(s); }
   }
 });
 window.addEventListener("online", () => $("#offline").classList.add("hidden"));
