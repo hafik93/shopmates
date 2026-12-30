@@ -268,6 +268,11 @@ dialog[open]{animation:up .22s ease-out}@keyframes up{from{transform:translateY(
 dialog .toastx{bottom:calc(28px + env(safe-area-inset-bottom))}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
+/* quick amount chips */
+.qp{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:-4px -20px 0;padding:2px 20px}.qp::-webkit-scrollbar{display:none}.qp:empty{display:none}
+.chip.sm{min-height:32px;padding:0 12px;font-size:14px;font-weight:600}
+.stepper .val{width:auto;min-width:64px;padding:0 4px;background:transparent;color:var(--ink);font-weight:650;font-size:15px;font-variant-numeric:tabular-nums}
+
 </style>
 </head>
 <body>
@@ -361,9 +366,9 @@ const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { } };
 
 const UNITS = {
   pcs: { label: "pieces", short: "pcs", step: 1, def: 1 },
-  kg: { label: "kg", short: "kg", step: 0.5, def: 1 },
+  kg: { label: "kg", short: "kg", step: 0.25, def: 1 },
   g: { label: "g", short: "g", step: 100, def: 500 },
-  L: { label: "litres", short: "L", step: 0.5, def: 1 }
+  L: { label: "litres", short: "L", step: 0.25, def: 1 }
 };
 const amt = (q, u) => u === "pcs" || !u ? "×" + fmtNum(q) : fmtNum(q) + " " + u;
 const unitOptions = sel => Object.entries(UNITS).map(([k, v]) => `<option value="${k}"${k === sel ? " selected" : ""}>${v.label}</option>`).join("");
@@ -565,26 +570,19 @@ function parseList(text, labelMode) {
 /* ===================== GROCERIES ===================== */
 let addCat = "all", addQ = "", prodCat = "all", prodQ = "";
 
-function lineCost(i) {
-  const p = Number(i.price); if (!(p > 0)) return null;
-  const q = Number(i.qty) || 0;
-  return p * (i.unit === "g" ? q / 1000 : q);
-}
+const round2 = n => Math.round(n * 100) / 100;
+const factor = (q, u) => (u === "g" ? q / 1000 : q);
+const priceFam = u => (u === "g" ? "kg" : u);
+const lineCost = i => (Number(i.paid) > 0 ? Number(i.paid) : null);
 const priceLabel = (p, u) => u === "pcs" || !u ? `${money(p)} each` : u === "L" ? `${money(p)}/L` : `${money(p)}/kg`;
 const priceFieldLabel = u => u === "pcs" ? "Price per piece" : u === "L" ? "Price per litre" : "Price per kg";
 function totals() {
-  let planned = 0, spent = 0, missing = 0;
-  for (const i of items) {
-    const c = lineCost(i);
-    if (c == null) { missing++; continue; }
-    planned += c; if (i.checked) spent += c;
-  }
-  return { planned, spent, missing };
+  let spent = 0, unpriced = 0;
+  for (const i of items) { if (!i.checked) continue; const c = lineCost(i); if (c == null) unpriced++; else spent += c; }
+  return { spent, unpriced };
 }
-const costSub = i => {
-  const c = lineCost(i);
-  return c == null ? "" : `${priceLabel(i.price, i.unit)} · <b>${money(c)} ${CUR}</b>`;
-};
+const QUICK = { kg: [0.25, 0.5, 0.75, 1, 1.25, 1.5, 2, 2.5, 3, 4, 5], L: [0.25, 0.5, 0.75, 1, 1.25, 1.5, 2, 3, 5], g: [100, 250, 300, 500, 750], pcs: [1, 2, 3, 4, 5, 6, 8, 10, 12] };
+const quickChips = u => (QUICK[u] || []).map(v => `<button type="button" class="chip sm" data-q="${v}">${fmtNum(v)}</button>`).join("");
 const prodEmoji = p => p.emoji || emojiFor(p.name, p.cat);
 const unitOf = p => p.unit || catOf(p.cat).unit;
 
@@ -592,7 +590,6 @@ async function addToList(p) {
   if (items.some(i => i.id === p.id)) { toast("Already on your list"); return; }
   const unit = unitOf(p);
   const data = { name: p.name, cat: p.cat, qty: UNITS[unit].def, unit, checked: false, addedAt: Date.now() };
-  if (p.price > 0) data.price = p.price;
   try { await setDoc(docRef("items", p.id), data); toast(p.name + " added"); } catch (e) { fail(e); }
 }
 async function changeQty(id, dir) {
@@ -603,7 +600,7 @@ async function changeQty(id, dir) {
 }
 async function tickItem(id) {
   const i = items.find(x => x.id === id); if (!i) return;
-  try { await updateDoc(docRef("items", id), { checked: !i.checked }); } catch (e) { fail(e); }
+  try { await updateDoc(docRef("items", id), i.checked ? { checked: false, price: deleteField(), paid: deleteField() } : { checked: true }); } catch (e) { fail(e); }
 }
 
 /* ---------- ADD tab ---------- */
@@ -625,7 +622,7 @@ function tileHtml(p, showCat) {
   return `<button class="tile ${on ? "on" : ""}" data-act="add" data-pid="${p.id}" style="--c:${c.color}">
     <span class="plate">${prodEmoji(p)}</span>
     <span class="tn">${esc(p.name)}</span>
-    <span class="tp">${p.price > 0 ? priceLabel(p.price, unitOf(p)) : showCat ? esc(p.cat) : "&nbsp;"}</span>
+    <span class="tp">${showCat ? esc(p.cat) : "&nbsp;"}</span>
     <span class="plus">${on ? ICON.check : ICON.plus}</span>${on ? `<span class="qb">${amt(on.qty, on.unit)}</span>` : ""}</button>`;
 }
 function paintResults() {
@@ -657,14 +654,12 @@ function renderList() {
   if (!items.length) {
     view.innerHTML = `<div class="empty glass"><div class="big">🧺</div><h3>This week's list is empty</h3><p>Browse your products and tap to add.</p><div class="actions"><button class="btn primary" data-tab="add">Add products</button></div></div>`; return;
   }
-  const t = totals();
   let html = `<section class="summary glass"><div><b>${items.length}</b><span>${items.length === 1 ? "item" : "items"}</span></div>`;
-  if (t.planned > 0) html += `<div><b>${money(t.planned)}</b><span>${CUR} estimated</span></div>`;
-  if (budget > 0) html += `<div class="${budget - t.planned < 0 ? "bad" : ""}"><b>${money(budget - t.planned)}</b><span>${CUR} budget left</span></div>`;
+  if (budget > 0) html += `<div><b>${money(budget)}</b><span>${CUR} budget</span></div>`;
   html += `</section>`;
   html += catPanels(items, i => `<div class="row" style="--c:${catOf(i.cat).color}">
-    <button class="rmain" data-act="edit" data-id="${i.id}"><span class="em">${emojiFor(i.name, i.cat)}</span><span class="rt"><b>${esc(i.name)}</b><small>${costSub(i)}</small></span></button>
-    <div class="stepper"><button data-act="dec" data-id="${i.id}" aria-label="Less">${ICON.minus}</button><span>${amt(i.qty, i.unit)}</span><button data-act="inc" data-id="${i.id}" aria-label="More">${ICON.plus}</button></div></div>`);
+    <button class="rmain" data-act="edit" data-id="${i.id}"><span class="em">${emojiFor(i.name, i.cat)}</span><span class="rt"><b>${esc(i.name)}</b></span></button>
+    <div class="stepper"><button data-act="dec" data-id="${i.id}" aria-label="Less">${ICON.minus}</button><button class="val" data-act="edit" data-id="${i.id}" aria-label="Change amount">${amt(i.qty, i.unit)}</button><button data-act="inc" data-id="${i.id}" aria-label="More">${ICON.plus}</button></div></div>`);
   view.innerHTML = html;
 }
 function catPanels(list, rowFn) {
@@ -685,22 +680,73 @@ function renderShop() {
   }
   const done = items.filter(i => i.checked).length, n = items.length, pct = done / n;
   const t = totals(), C = 2 * Math.PI * 38;
-  const left = budget - t.spent, hasMoney = t.planned > 0 || budget > 0;
+  const left = budget - t.spent;
   let html = `<section class="hero glass"><div class="ring"><svg viewBox="0 0 90 90"><circle cx="45" cy="45" r="38" class="rb"/><circle cx="45" cy="45" r="38" class="rf" style="stroke-dasharray:${C.toFixed(1)};stroke-dashoffset:${(C * (1 - pct)).toFixed(1)}"/></svg><b>${done}<small>/${n}</small></b></div>
-    <div class="hx"><h2>${done === n ? "All done!" : `${n - done} left to buy`}</h2><p>${done} of ${n} in the basket</p>
+    <div class="hx"><h2>${done === n ? "All done!" : `${n - done} left to buy`}</h2><p>${done} of ${n} in the basket · tap an item to enter weight and price</p>
     <button class="btn sm" data-act="budget">${budget > 0 ? `Budget ${money(budget)} ${CUR}` : "Set a budget"}</button></div></section>`;
-  if (hasMoney) {
-    html += `<section class="stats glass"><div><span>Spent</span><b>${money(t.spent)}</b></div><div><span>List total</span><b>${money(t.planned)}</b></div>${budget > 0 ? `<div class="${left < 0 ? "bad" : "good"}"><span>${left < 0 ? "Over by" : "Left"}</span><b>${money(Math.abs(left))}</b></div>` : ""}`;
+  if (t.spent > 0 || budget > 0) {
+    html += `<section class="stats glass"><div><span>Spent so far</span><b>${money(t.spent)}</b></div>${budget > 0 ? `<div class="${left < 0 ? "bad" : "good"}"><span>${left < 0 ? "Over budget by" : "Budget left"}</span><b>${money(Math.abs(left))}</b></div>` : ""}`;
     if (budget > 0) html += `<div class="bar"><i style="width:${Math.min(100, t.spent / budget * 100)}%" class="${t.spent > budget ? "over" : ""}"></i></div>`;
     html += `</section>`;
   }
   const open = items.filter(i => !i.checked), closed = items.filter(i => i.checked);
-  const row = i => { const c = lineCost(i); return `<button class="row shoprow ${i.checked ? "done" : ""}" data-act="tick" data-id="${i.id}" style="--c:${catOf(i.cat).color}">
-    <span class="chk">${i.checked ? ICON.check : ""}</span><span class="em">${emojiFor(i.name, i.cat)}</span><span class="rt"><b>${esc(i.name)}</b><small>${amt(i.qty, i.unit)}${c == null ? "" : ` · ${priceLabel(i.price, i.unit)}`}</small></span>${c == null ? "" : `<span class="cost">${money(c)}</span>`}</button>`; };
+  const row = i => { const c = lineCost(i); return `<button class="row shoprow ${i.checked ? "done" : ""}" data-act="buy" data-id="${i.id}" style="--c:${catOf(i.cat).color}">
+    <span class="chk" data-act="tick" data-id="${i.id}" role="checkbox" aria-checked="${!!i.checked}" aria-label="Tick without a price">${i.checked ? ICON.check : ""}</span><span class="em">${emojiFor(i.name, i.cat)}</span><span class="rt"><b>${esc(i.name)}</b><small>${amt(i.qty, i.unit)}${c == null ? "" : ` · ${priceLabel(i.price, i.unit)}`}</small></span>${c == null ? "" : `<span class="cost">${money(c)}</span>`}</button>`; };
   html += catPanels(open, row);
   if (closed.length) html += `<h3 class="sec"><span>✅</span>In the basket<em>${closed.length}</em></h3>` + catPanels(closed, row);
   html += `<div class="actions stack fin"><button class="btn primary big" data-act="finish">Complete shopping &amp; start new week</button></div>`;
   view.innerHTML = html;
+}
+/* sheet shown when you tap an item in the supermarket: weight bought and the price you paid today */
+function openBuyDialog(id) {
+  const i = items.find(x => x.id === id); if (!i) return;
+  const prod = products.find(p => p.id === id);
+  const last = prod && prod.lastPrice > 0 ? { p: prod.lastPrice, u: prod.lastUnit } : null;
+  openSheet(`${sheetHead(`${emojiFor(i.name, i.cat)} ${esc(i.name)}`, i.checked ? "Edit what you bought" : `Planned: ${amt(i.qty, i.unit)}`)}
+    <form id="by"><div class="two"><label>Weight or amount<input id="bq" type="number" inputmode="decimal" step="any" min="0" value="${fmtNum(i.qty)}"></label>
+    <label>Unit<select id="bu">${unitOptions(i.unit)}</select></label></div>
+    <div class="qp" id="bqp"></div>
+    <div class="two"><label><span id="bpl"></span><input id="bp" type="number" inputmode="decimal" step="any" min="0" value="${i.price > 0 ? i.price : ""}" placeholder="optional"></label>
+    <label>Total paid (${CUR})<input id="bt" type="number" inputmode="decimal" step="any" min="0" value="${i.paid > 0 ? i.paid : ""}" placeholder="optional"></label></div>
+    <p class="calc" id="blast"></p>
+    <div class="actions">${i.checked ? `<button type="button" class="btn" id="bback">Put back</button>` : `<button type="button" class="btn" data-close>Cancel</button>`}<button class="btn primary" type="submit">${i.checked ? "Save" : "Mark as bought"}</button></div></form>`, d => {
+    let edited = i.paid > 0 && !(i.price > 0) ? "t" : "p";
+    const q = () => num($("#bq", d).value), u = () => $("#bu", d).value;
+    const fill = () => {
+      $("#bpl", d).textContent = `${priceFieldLabel(u())} (${CUR})`;
+      $("#bqp", d).innerHTML = quickChips(u());
+      const hint = last && priceFam(last.u) === priceFam(u()) ? `<button type="button" class="chip sm" id="blu">Use last price ${priceLabel(last.p, last.u)}</button>` : "";
+      $("#blast", d).innerHTML = hint;
+      const lu = $("#blu", d); if (lu) lu.addEventListener("click", () => { $("#bp", d).value = last.p; edited = "p"; calc(); });
+    };
+    const calc = () => {
+      const qq = q(), f = factor(qq, u());
+      if (!(f > 0)) return;
+      if (edited === "p") { const p = num($("#bp", d).value); $("#bt", d).value = p > 0 ? round2(p * f) : ""; }
+      else { const t = num($("#bt", d).value); $("#bp", d).value = t > 0 ? round2(t / f) : ""; }
+    };
+    fill(); if (i.paid > 0 || i.price > 0) calc();
+    $("#bp", d).addEventListener("input", () => { edited = "p"; calc(); });
+    $("#bt", d).addEventListener("input", () => { edited = "t"; calc(); });
+    $("#bq", d).addEventListener("input", calc);
+    $("#bu", d).addEventListener("change", () => { fill(); calc(); });
+    $("#bqp", d).addEventListener("click", e => { const b = e.target.closest("[data-q]"); if (b) { $("#bq", d).value = b.dataset.q; calc(); } });
+    if (i.checked) $("#bback", d).addEventListener("click", async () => { try { await updateDoc(docRef("items", id), { checked: false, price: deleteField(), paid: deleteField() }); closeSheet(); } catch (e) { fail(e); } });
+    $("#by", d).addEventListener("submit", async e => {
+      e.preventDefault();
+      const qq = q(); if (!(qq > 0)) return toast("Enter the weight or amount");
+      const p = num($("#bp", d).value), t = num($("#bt", d).value), f = factor(qq, u());
+      const data = { qty: qq, unit: u(), checked: true };
+      if (p > 0 && edited === "p") { data.price = round2(p); data.paid = round2(p * f); }
+      else if (t > 0) { data.paid = round2(t); data.price = round2(t / f); }
+      else { data.price = deleteField(); data.paid = deleteField(); }
+      try {
+        const b = writeBatch(db); b.update(docRef("items", id), data);
+        if (prod && data.price > 0) b.update(docRef("products", id), { lastPrice: data.price, lastUnit: u() });
+        await b.commit(); closeSheet();
+      } catch (er) { fail(er); }
+    });
+  });
 }
 function openBudget() {
   openSheet(`${sheetHead("Weekly budget", "Optional. Leave empty for no budget.")}
@@ -716,15 +762,15 @@ function openFinish() {
   const t = totals(), left = items.filter(i => !i.checked).length, bought = items.length - left;
   openSheet(`${sheetHead("Complete this week?", "The list is saved to History. Your products stay.")}
     <div class="sumline"><span>Bought</span><b>${bought} of ${items.length}</b></div>
-    ${t.planned > 0 ? `<div class="sumline"><span>Spent</span><b>${money(t.spent)} ${CUR}</b></div>` : ""}
+    ${t.spent > 0 ? `<div class="sumline"><span>Spent</span><b>${money(t.spent)} ${CUR}</b></div>` : ""}
     ${left ? `<label class="switch"><input type="checkbox" id="carry" checked><span class="sw"></span><span>Keep the ${left} unbought ${left === 1 ? "item" : "items"} on next week's list</span></label>` : ""}
     <div class="actions"><button class="btn" data-close>Not yet</button><button class="btn primary" id="go">Complete week</button></div>`, d => {
     $("#go", d).addEventListener("click", async () => {
       const carry = left ? $("#carry", d).checked : false;
-      const snap = items.map(i => ({ pid: i.id, name: i.name, cat: i.cat, qty: i.qty, unit: i.unit, checked: !!i.checked, ...(i.price > 0 ? { price: i.price } : {}) }));
+      const snap = items.map(i => ({ pid: i.id, name: i.name, cat: i.cat, qty: i.qty, unit: i.unit, checked: !!i.checked, ...(i.paid > 0 ? { price: i.price || 0, paid: i.paid } : {}) }));
       try {
         const b = writeBatch(db);
-        b.set(docRef("history", "w" + Date.now()), { completedAt: Date.now(), total: items.length, bought, spent: Math.round(t.spent * 100) / 100, planned: Math.round(t.planned * 100) / 100, budget, items: snap });
+        b.set(docRef("history", "w" + Date.now()), { completedAt: Date.now(), total: items.length, bought, spent: round2(t.spent), budget, items: snap });
         for (const i of items) if (!carry || i.checked) b.delete(docRef("items", i.id));
         await b.commit(); closeSheet(); toast("Week saved. Fresh list ready."); tab = "add"; schedule();
       } catch (e) { fail(e); }
@@ -736,23 +782,19 @@ function openFinish() {
 function openItemDialog(id) {
   const i = items.find(x => x.id === id); if (!i) return;
   openSheet(`${sheetHead(`${emojiFor(i.name, i.cat)} ${esc(i.name)}`, esc(i.cat))}
-    <form id="itf"><div class="two"><label>Amount<input id="iq" type="number" inputmode="decimal" step="any" min="0" value="${fmtNum(i.qty)}"></label>
+    <form id="itf"><div class="two"><label>Weight or amount<input id="iq" type="number" inputmode="decimal" step="any" min="0" value="${fmtNum(i.qty)}"></label>
     <label>Unit<select id="iu">${unitOptions(i.unit)}</select></label></div>
-    <label><span id="ipl">${priceFieldLabel(i.unit)} (${CUR}, optional)</span><input id="ip" type="number" inputmode="decimal" step="any" min="0" value="${i.price > 0 ? i.price : ""}" placeholder="e.g. 12.50"></label>
-    <p class="calc" id="icost"></p>
+    <div class="qp" id="iqp"></div>
+    <p class="hint">Prices are entered in the supermarket, on the Shop screen.</p>
     <div class="actions"><button type="button" class="btn danger" id="rm">Remove</button><button class="btn primary" type="submit">Save</button></div></form>`, d => {
-    const upd = () => {
-      const u = $("#iu", d).value; $("#ipl", d).textContent = `${priceFieldLabel(u)} (${CUR}, optional)`;
-      const c = lineCost({ qty: num($("#iq", d).value), unit: u, price: num($("#ip", d).value) });
-      $("#icost", d).innerHTML = c == null ? "" : `${amt(num($("#iq", d).value) || 0, u)} × ${priceLabel(num($("#ip", d).value), u)} = <b>${money(c)} ${CUR}</b>`;
-    };
-    ["input", "change"].forEach(ev => $("#itf", d).addEventListener(ev, upd)); upd();
+    const chips = () => $("#iqp", d).innerHTML = quickChips($("#iu", d).value); chips();
+    $("#iu", d).addEventListener("change", chips);
+    $("#iqp", d).addEventListener("click", e => { const b = e.target.closest("[data-q]"); if (b) $("#iq", d).value = b.dataset.q; });
     $("#rm", d).addEventListener("click", async () => { try { await deleteDoc(docRef("items", id)); closeSheet(); } catch (e) { fail(e); } });
     $("#itf", d).addEventListener("submit", async e => {
       e.preventDefault();
       const q = num($("#iq", d).value); if (!(q > 0)) return toast("Enter an amount");
-      const p = num($("#ip", d).value);
-      try { await updateDoc(docRef("items", id), { qty: q, unit: $("#iu", d).value, price: p > 0 ? p : deleteField() }); closeSheet(); } catch (er) { fail(er); }
+      try { await updateDoc(docRef("items", id), { qty: q, unit: $("#iu", d).value }); closeSheet(); } catch (er) { fail(er); }
     });
   });
 }
@@ -774,7 +816,7 @@ function paintProducts() {
   let html = "";
   if (!products.length) html += `<div class="empty glass"><div class="big">📦</div><p>No products yet.</p><button class="btn" data-act="seed">Load starter products</button></div>`;
   else if (!list.length) html += `<div class="empty"><p>No match.</p></div>`;
-  else html += `<section class="panel glass">${list.map(p => `<button class="row" data-act="editprod" data-pid="${p.id}" style="--c:${catOf(p.cat).color}"><span class="em">${prodEmoji(p)}</span><span class="rt"><b>${esc(p.name)}</b><small>${esc(p.cat)}${p.price > 0 ? " · " + priceLabel(p.price, unitOf(p)) : ""}</small></span><span class="dim">${UNITS[unitOf(p)].short}</span></button>`).join("")}</section>`;
+  else html += `<section class="panel glass">${list.map(p => `<button class="row" data-act="editprod" data-pid="${p.id}" style="--c:${catOf(p.cat).color}"><span class="em">${prodEmoji(p)}</span><span class="rt"><b>${esc(p.name)}</b><small>${esc(p.cat)}</small></span><span class="dim">${UNITS[unitOf(p)].short}</span></button>`).join("")}</section>`;
   html += `<p class="foot">${products.length} products · Shopmates ${VERSION}</p>`;
   box.innerHTML = html;
 }
@@ -785,11 +827,9 @@ function openProductDialog(pid, presetName) {
     <form id="pf"><label>Name<input id="pn" required maxlength="60" value="${esc(p ? p.name : presetName ? cap(presetName) : "")}" autocomplete="off"></label>
     <label>Category<select id="pc">${CATS.map(c => `<option ${c.id === cat0 ? "selected" : ""}>${esc(c.id)}</option>`).join("")}</select></label>
     <div class="two"><label>Usual unit<select id="pu">${unitOptions(p ? unitOf(p) : catOf(cat0).unit)}</select></label>
-    <label><span id="ppl">Price (optional)</span><input id="pp" type="number" inputmode="decimal" step="any" min="0" value="${p && p.price > 0 ? p.price : ""}" placeholder="optional"></label></div>
+    <label>&nbsp;<span class="hint" style="margin:0">Prices are entered when you shop.</span></label></div>
     <div class="actions">${p ? `<button type="button" class="btn danger" id="pdel">Delete</button>` : `<button type="button" class="btn" data-close>Cancel</button>`}<button class="btn primary" type="submit">Save</button></div></form>`, d => {
-    const pl = () => $("#ppl", d).textContent = priceFieldLabel($("#pu", d).value) + " (optional)"; pl();
-    $("#pu", d).addEventListener("change", pl);
-    if (!p) $("#pc", d).addEventListener("change", () => { $("#pu", d).value = catOf($("#pc", d).value).unit; pl(); });
+    if (!p) $("#pc", d).addEventListener("change", () => { $("#pu", d).value = catOf($("#pc", d).value).unit; });
     if (p) $("#pdel", d).addEventListener("click", () => confirmSheet("Delete product?", `“${esc(p.name)}” will be removed from your products. Past history is not changed.`, "Delete", async () => {
       try { const b = writeBatch(db); b.delete(docRef("products", p.id)); if (items.some(i => i.id === p.id)) b.delete(docRef("items", p.id)); await b.commit(); } catch (e) { fail(e); }
     }, true));
@@ -797,13 +837,12 @@ function openProductDialog(pid, presetName) {
       e.preventDefault();
       const name = cap($("#pn", d).value.trim()); if (!name) return;
       if (products.some(x => x.name.toLowerCase() === name.toLowerCase() && (!p || x.id !== p.id))) return toast("You already have this product");
-      const price = num($("#pp", d).value);
-      const data = { name, cat: $("#pc", d).value, unit: $("#pu", d).value, price: price > 0 ? price : deleteField() };
+      const data = { name, cat: $("#pc", d).value, unit: $("#pu", d).value };
       try {
         if (p) { await updateDoc(docRef("products", p.id), data); if (items.some(i => i.id === p.id)) await updateDoc(docRef("items", p.id), { name, cat: data.cat }); closeSheet(); }
         else {
-          const ref = doc(colRef("products")); const clean = { ...data }; if (!(price > 0)) delete clean.price;
-          await setDoc(ref, { ...clean, createdAt: Date.now() }); closeSheet();
+          const ref = doc(colRef("products"));
+          await setDoc(ref, { ...data, createdAt: Date.now() }); closeSheet();
           if (tab === "add") { addQ = ""; const q = $("#q"); if (q) q.value = ""; }
           toast(name + " created");
         }
@@ -834,7 +873,7 @@ function renderHistory() {
     const d = new Date(h.completedAt);
     return `<details class="week glass"><summary><span class="wd"><b>${d.toLocaleDateString("en-GB", { day: "numeric", month: "short" })}</b><small>${d.getFullYear()}</small></span>
       <span class="wt"><b>${h.bought} of ${h.total} bought</b><small>${h.spent > 0 ? `${money(h.spent)} ${CUR} spent` : "no prices"}${h.budget > 0 ? ` · budget ${money(h.budget)}` : ""}</small></span></summary>
-      <div class="wbody">${(h.items || []).map(i => `<div class="hrow ${i.checked ? "" : "miss"}"><span>${i.checked ? "✓" : "–"}</span><span>${emojiFor(i.name, i.cat)} ${esc(i.name)}</span><span>${amt(i.qty, i.unit)}</span></div>`).join("")}
+      <div class="wbody">${(h.items || []).map(i => `<div class="hrow ${i.checked ? "" : "miss"}"><span>${i.checked ? "✓" : "–"}</span><span>${emojiFor(i.name, i.cat)} ${esc(i.name)}</span><span>${amt(i.qty, i.unit)}${i.paid > 0 ? " · " + money(i.paid) : ""}</span></div>`).join("")}
       <button class="btn sm" data-act="reuse" data-hid="${h.id}">Add these to this week's list</button></div></details>`;
   }).join("");
 }
@@ -844,7 +883,7 @@ async function reuseWeek(hid) {
     const b = writeBatch(db); let n = 0;
     for (const i of h.items || []) {
       const pid = i.pid || ""; if (!pid || items.some(x => x.id === pid)) continue;
-      b.set(docRef("items", pid), { name: i.name, cat: i.cat, qty: i.qty, unit: i.unit, checked: false, addedAt: Date.now(), ...(i.price > 0 ? { price: i.price } : {}) }); n++;
+      b.set(docRef("items", pid), { name: i.name, cat: i.cat, qty: i.qty, unit: i.unit, checked: false, addedAt: Date.now()}); n++;
     }
     await b.commit(); toast(n ? n + " items added" : "Everything is already on the list");
     if (n) { tab = "list"; schedule(); }
@@ -1252,7 +1291,7 @@ function openAddGItem() {
 }
 
 /* ===================== APP SHELL ===================== */
-const VERSION = "2026-12-29.1";
+const VERSION = "2026-12-30.1";
 let pendingJoin = ((location.hash.match(/join=([A-Za-z0-9-]+)/) || [])[1]) || "";
 let promptedProfile = false, bannerTimer = 0;
 
@@ -1432,6 +1471,7 @@ document.addEventListener("click", e => {
     case "inc": return changeQty(id, 1);
     case "dec": return changeQty(id, -1);
     case "tick": return tickItem(id);
+    case "buy": return openBuyDialog(id);
     case "budget": return openBudget();
     case "finish": return openFinish();
     case "reuse": return reuseWeek(d.hid);
