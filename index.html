@@ -283,6 +283,9 @@ dialog .toastx{bottom:calc(28px + env(safe-area-inset-bottom))}
 
 .cl.got{background:color-mix(in srgb,var(--primary) 18%,var(--surface2))}.chk .part{font-size:11px;font-weight:700}.crow .cp small{display:block;opacity:.7;font-weight:500}
 
+.rmbtn{color:var(--warn)}.tile .plus[data-act]{cursor:pointer}
+.rmbtn svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;width:20px;height:20px}
+
 </style>
 </head>
 <body>
@@ -636,7 +639,7 @@ function tileHtml(p, showCat) {
     <span class="plate">${prodEmoji(p)}</span>
     <span class="tn">${esc(p.name)}</span>
     <span class="tp">${showCat ? esc(p.cat) : "&nbsp;"}</span>
-    <span class="plus">${on ? ICON.check : ICON.plus}</span>${on ? `<span class="qb">${amt(on.qty, on.unit)}</span>` : ""}</button>`;
+    <span class="plus" ${on ? `data-act="unadd" data-pid="${p.id}" role="button" aria-label="Remove from list"` : ""}>${on ? ICON.check : ICON.plus}</span>${on ? `<span class="qb">${amt(on.qty, on.unit)}</span>` : ""}</button>`;
 }
 function paintResults() {
   const box = $("#results"); if (!box) return;
@@ -675,7 +678,7 @@ function renderList() {
   if (t.unpriced) html += `<p class="hint nopad">${t.unpriced} ${t.unpriced === 1 ? "item has" : "items have"} no price yet. Tap ${t.unpriced === 1 ? "it" : "them"} to add one.</p>`;
   html += catPanels(items, i => { const c = itemCost(i); return `<div class="row" style="--c:${catOf(i.cat).color}">
     <button class="rmain" data-act="edit" data-id="${i.id}"><span class="em">${emojiFor(i.name, i.cat)}</span><span class="rt"><b>${esc(i.name)}</b>${c == null ? `<small>Add price</small>` : `<small>${priceLabel(i.price || round2(c / (factor(i.qty, i.unit) || 1)), i.unit)} · <b>${money(c)}</b></small>`}</span></button>
-    <div class="stepper"><button data-act="dec" data-id="${i.id}" aria-label="Less">${ICON.minus}</button><button class="val" data-act="edit" data-id="${i.id}" aria-label="Change amount">${amt(i.qty, i.unit)}</button><button data-act="inc" data-id="${i.id}" aria-label="More">${ICON.plus}</button></div></div>`; });
+    <div class="stepper"><button data-act="dec" data-id="${i.id}" aria-label="Less">${ICON.minus}</button><button class="val" data-act="edit" data-id="${i.id}" aria-label="Change amount">${amt(i.qty, i.unit)}</button><button data-act="inc" data-id="${i.id}" aria-label="More">${ICON.plus}</button></div><button class="gear rmbtn" data-act="rmitem" data-id="${i.id}" aria-label="Remove ${esc(i.name)}">${ICON.trash}</button></div>`; });
   view.innerHTML = html;
 }
 function catPanels(list, rowFn) {
@@ -895,6 +898,8 @@ async function reuseWeek(hid) {
     if (n) { tab = "list"; schedule(); }
   } catch (e) { fail(e); }
 }
+
+async function removeItem(id) { const i = items.find(x => x.id === id); if (!i) return; try { await deleteDoc(docRef("items", id)); toast(i.name + " removed"); } catch (e) { fail(e); } }
 
 /* ===================== GROUPS ===================== */
 let gMode = "main", gTag = "all", gSugList = [];
@@ -1301,6 +1306,12 @@ function openPaste() {
   });
 }
 
+function splitClaims(ids, qty, unit) {
+  const c = {}; if (!ids.length) return c;
+  if (unit === "pcs") { const base = Math.floor(qty / ids.length); let rem = Math.round(qty - base * ids.length); ids.forEach(id => { const v = base + (rem > 0 ? 1 : 0); rem--; if (v > 0) c[id] = v; }); return c; }
+  const each = Math.floor(qty / ids.length * 1000) / 1000; let left = Math.round((qty - each * ids.length) * 1000) / 1000;
+  ids.forEach((id, i) => { c[id] = Math.round((each + (i === 0 ? left : 0)) * 1000) / 1000; }); return c;
+}
 /* ----- add popup: amount, buy or from home, category, who takes it ----- */
 function openAddGItem(pre) {
   pre = pre || {};
@@ -1313,10 +1324,10 @@ function openAddGItem(pre) {
     <div class="qp" id="aqp"></div>
     <div class="seg2 tagsel" id="atg"><button type="button" data-t="buy">🛒 Buy</button><button type="button" data-t="home">🏠 From home</button></div>
     <label>Category<select id="ac">${GCATS.map(c => `<option>${esc(c.id)}</option>`).join("")}</select></label>
-    <div class="lbl">Who takes it?</div>
+    <div class="lbl">Who takes it? <small>(pick one or more)</small></div>
     <div class="chips wrap" id="awho"><button type="button" class="chip on" data-who="">Nobody yet</button>${ids.map(id => `<button type="button" class="chip" data-who="${esc(id)}">${pav(g, id, 22)}${esc(firstName(pname(g, id)))}${id === me.id ? " (you)" : ""}</button>`).join("")}</div>
     <div class="actions"><button type="button" class="btn" data-close>Cancel</button><button class="btn primary" type="submit">Add item</button></div></form>`, d => {
-    let tag = guessTag(pre.name || ""), who = "", tagTouched = false, catTouched = false;
+    let tag = guessTag(pre.name || ""), who = new Set(), tagTouched = false, catTouched = false;
     const paintTag = () => $$("#atg button", d).forEach(x => x.classList.toggle("on", x.dataset.t === tag));
     const chips = () => $("#aqp", d).innerHTML = quickChips($("#au", d).value);
     paintTag(); chips(); $("#ac", d).value = guessGCat(pre.name || "");
@@ -1325,12 +1336,13 @@ function openAddGItem(pre) {
     $("#atg", d).addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; tagTouched = true; tag = b.dataset.t; paintTag(); });
     $("#ac", d).addEventListener("change", () => catTouched = true);
     $("#an", d).addEventListener("input", () => { const v = $("#an", d).value; if (!tagTouched) { tag = guessTag(v); paintTag(); } if (!catTouched) $("#ac", d).value = guessGCat(v); });
-    $("#awho", d).addEventListener("click", e => { const b = e.target.closest("[data-who]"); if (!b) return; who = b.dataset.who; $$("#awho .chip", d).forEach(x => x.classList.toggle("on", x === b)); });
+    $("#awho", d).addEventListener("click", e => { const b = e.target.closest("[data-who]"); if (!b) return; const w = b.dataset.who; if (!w) who.clear(); else if (who.has(w)) who.delete(w); else who.add(w);
+      $$("#awho .chip", d).forEach(x => x.classList.toggle("on", x.dataset.who ? who.has(x.dataset.who) : !who.size)); });
     $("#af", d).addEventListener("submit", async e => {
       e.preventDefault(); const qq = num($("#aq", d).value); const name = cap($("#an", d).value.trim());
       if (!name || !(qq > 0)) return toast("Enter a name and amount");
       closeSheet();
-      await addGroupItems([{ name, qty: qq, unit: $("#au", d).value, tag, cat: $("#ac", d).value, claims: who ? { [who]: qq } : {} }]);
+      await addGroupItems([{ name, qty: qq, unit: $("#au", d).value, tag, cat: $("#ac", d).value, claims: splitClaims([...who], qq, $("#au", d).value) }]);
     });
   });
 }
@@ -1352,7 +1364,7 @@ function openGot(id) {
 }
 
 /* ===================== APP SHELL ===================== */
-const VERSION = "2026-12-30.3";
+const VERSION = "2026-12-30.5";
 let pendingJoin = ((location.hash.match(/join=([A-Za-z0-9-]+)/) || [])[1]) || "";
 let promptedProfile = false, bannerTimer = 0;
 
@@ -1528,6 +1540,8 @@ document.addEventListener("click", e => {
     case "seed": return openSeedDialog();
     case "newprod": return openProductDialog(null, d.name);
     case "editprod": return openProductDialog(pid);
+    case "unadd": return removeItem(pid);
+    case "rmitem": return removeItem(id);
     case "edit": return openItemSheet("edit", id);
     case "inc": return changeQty(id, 1);
     case "dec": return changeQty(id, -1);
