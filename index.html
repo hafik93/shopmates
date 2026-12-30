@@ -515,6 +515,20 @@ dialog .toastx{bottom:calc(28px + env(safe-area-inset-bottom))}
 .panel .row,.panel>.row{width:calc(100% - 20px)}
 html[data-theme=market] .panel .row,html[data-theme=market] .panel>.row,html[data-theme=night] .panel .row,html[data-theme=night] .panel>.row{width:100%}
 
+/* frozen header: top bar + section tabs stay put; search and category chips freeze beneath them */
+.stick{position:sticky;top:0;z-index:30;background:var(--frost);-webkit-backdrop-filter:blur(18px) saturate(150%);backdrop-filter:blur(18px) saturate(150%);padding-bottom:8px}
+.stick .top,html[data-theme] .stick .top{position:static;background:none;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none;border:0}
+.stick .seg2.main{margin-top:4px}
+.fstick{position:sticky;top:var(--st,120px);z-index:25;margin:-16px -16px 0;padding:10px 16px 6px;display:grid;gap:10px;background:var(--frost);-webkit-backdrop-filter:blur(18px) saturate(150%);backdrop-filter:blur(18px) saturate(150%);box-shadow:0 1px 0 var(--line)}
+.fstick .chips{margin:0 -16px;padding:2px 16px 4px}
+.fstick .searchbar{margin:0}
+/* smaller add-product button, with a roomy tap area */
+.newp{width:28px!important;height:28px!important;position:relative}
+.newp svg{width:16px!important;height:16px!important}
+.newp::after{content:"";position:absolute;inset:-10px}
+.prodbar{gap:8px}
+.stick,.fstick{background:color-mix(in srgb,var(--gb) 96%,transparent)}
+
 </style>
 </head>
 <body>
@@ -544,12 +558,14 @@ html[data-theme=market] .panel .row,html[data-theme=market] .panel>.row,html[dat
 </section>
 
 <div id="app" class="hidden">
+  <div class="stick" id="stick">
   <header class="top">
     <div class="ttl"><h1 id="title">Shopmates</h1><p id="who"></p></div>
     <span id="offline" class="pill hidden">Offline</span>
     <button id="me" class="meBtn" data-act="profile" aria-label="Your profile"></button>
   </header>
   <nav id="seg" class="seg2 main hidden"><button data-section="groceries">🛒 Groceries</button><button data-section="groups">🏕️ Groups</button></nav>
+  </div>
   <div id="banner" class="banner hidden" role="alert"></div>
   <main id="view"></main>
   <nav id="dock" class="dock" aria-label="Main"></nav>
@@ -863,8 +879,8 @@ async function tickItem(id) {
 /* ---------- ADD tab ---------- */
 function renderAdd() {
   if (!$("#q")) {
-    view.innerHTML = `<div class="searchbar glass">${ICON.search}<input id="q" type="search" placeholder="Search products" autocomplete="off" autocapitalize="none" enterkeyhint="search"><button class="clr hidden" id="qx" aria-label="Clear search">${ICON.x}</button></div>
-      <div class="chips" id="chips"></div><div id="results"></div>`;
+    view.innerHTML = `<div class="fstick"><div class="searchbar glass">${ICON.search}<input id="q" type="search" placeholder="Search products" autocomplete="off" autocapitalize="none" enterkeyhint="search"><button class="clr hidden" id="qx" aria-label="Clear search">${ICON.x}</button></div>
+      <div class="chips" id="chips"></div></div><div id="results"></div>`;
     $("#q").value = addQ;
     $("#q").addEventListener("input", e => { addQ = e.target.value; $("#qx").classList.toggle("hidden", !addQ); paintResults(); });
     $("#qx").addEventListener("click", () => { addQ = ""; $("#q").value = ""; $("#qx").classList.add("hidden"); paintResults(); $("#q").focus(); });
@@ -1051,8 +1067,8 @@ function openFinish() {
 /* ---------- PRODUCTS tab ---------- */
 function renderProducts() {
   if (!$("#pq")) {
-    view.innerHTML = `<div class="prodbar"><div class="searchbar glass">${ICON.search}<input id="pq" type="search" placeholder="Search your products" autocomplete="off" autocapitalize="none"></div><button class="iconbtn filled newp" data-act="newprod" aria-label="New product">${ICON.plus}</button></div>
-      <div class="chips" id="pchips"></div><div id="plist"></div>`;
+    view.innerHTML = `<div class="fstick"><div class="prodbar"><div class="searchbar glass">${ICON.search}<input id="pq" type="search" placeholder="Search your products" autocomplete="off" autocapitalize="none"></div><button class="iconbtn filled newp" data-act="newprod" aria-label="New product">${ICON.plus}</button></div>
+      <div class="chips" id="pchips"></div></div><div id="plist"></div>`;
     $("#pq").value = prodQ;
     $("#pq").addEventListener("input", e => { prodQ = e.target.value; paintProducts(); });
   }
@@ -1605,7 +1621,7 @@ function openGot(id) {
 }
 
 /* ===================== APP SHELL ===================== */
-const VERSION = "2026-12-30.8";
+const VERSION = "2026-12-30.9";
 let pendingJoin = ((location.hash.match(/join=([A-Za-z0-9-]+)/) || [])[1]) || "";
 let promptedProfile = false, bannerTimer = 0;
 
@@ -1737,9 +1753,11 @@ function paintChrome() {
   $("#dock").innerHTML = L + C + R;
   $("#fab").classList.add("hidden");
 }
+function measureStick() { const s = $("#stick"); if (s) document.documentElement.style.setProperty("--st", s.offsetHeight + "px"); }
+try { new ResizeObserver(measureStick).observe($("#stick")); } catch (e) { addEventListener("resize", measureStick); }
 function render() {
   if (!me) return;
-  paintChrome();
+  paintChrome(); measureStick();
   const key = section + "|" + tab + "|" + openGid;
   if (key !== viewKey) { view.innerHTML = ""; viewKey = key; }
   if (section === "groups") return openGid ? renderGroupView() : renderGroupList();
