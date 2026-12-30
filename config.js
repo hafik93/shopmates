@@ -1,13 +1,11 @@
 // ===== Shopmates settings =====
-// Paste YOUR Firebase settings between the braces below (see the setup guide, step 6).
-// Keep the quote marks. Replace everything inside the quotes only.
 export const firebaseConfig = {
-  apiKey: "PASTE_API_KEY_HERE",
-  authDomain: "PASTE_AUTH_DOMAIN_HERE",
-  projectId: "PASTE_PROJECT_ID_HERE",
-  storageBucket: "PASTE_STORAGE_BUCKET_HERE",
-  messagingSenderId: "PASTE_SENDER_ID_HERE",
-  appId: "PASTE_APP_ID_HERE"
+  apiKey: "AIzaSyCXg15OjKbHZWYUlRZ-yTjUoZU_-sJbkRg",
+  authDomain: "shopmates-77fc8.firebaseapp.com",
+  projectId: "shopmates-77fc8",
+  storageBucket: "shopmates-77fc8.firebasestorage.app",
+  messagingSenderId: "168562029096",
+  appId: "1:168562029096:web:9c6a45a00a101e7aa37b1d"
 };
 
 // A username such as "rasad" becomes rasad@shopmates.app behind the scenes.
