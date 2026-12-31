@@ -491,7 +491,6 @@ html[data-theme=night]{--dockbg:#121724}
 html[data-theme=market] .dock{filter:drop-shadow(0 -3px 0 rgba(180,140,80,.18))}
 html[data-theme=night] .dock{filter:drop-shadow(0 -6px 16px rgba(0,0,0,.55))}
 .dock::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--dockbg);border-radius:30px 30px 0 0}
-.dock.has-c::before{-webkit-mask:radial-gradient(circle 39px at 50% 0,transparent 38px,#000 39px);mask:radial-gradient(circle 39px at 50% 0,transparent 38px,#000 39px)}
 .dk{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;padding:2px 0;min-height:52px;font-size:11.5px;font-weight:700;color:var(--mut);border-radius:0;background:none;flex:none}
 .dk>span:not(.ind):not(.cbtn){display:inline;font-size:11.5px;color:inherit}
 .ind{width:52px;height:32px;border-radius:16px;background:none;box-shadow:none}
@@ -553,8 +552,16 @@ html[data-theme=market] .seg2.main{margin:0 16px}
 html[data-theme=night] .tile{min-height:58px;padding:7px 12px}
 html[data-theme=night] .tile .plate{width:40px;height:40px;margin:0}
 .cbtn{width:56px;height:56px;top:-30px}
-.dock.has-c::before{-webkit-mask:radial-gradient(circle 37px at 50% 0,transparent 36px,#000 37px);mask:radial-gradient(circle 37px at 50% 0,transparent 36px,#000 37px)}
 .cbtn svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+
+/* exact scoop: flat bar that dips in a smooth U under the round button */
+.dock.has-c::before{border-radius:22px 22px 0 0;-webkit-mask-image:linear-gradient(#000,#000),linear-gradient(#000,#000),url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27160%27 height=%2750%27 viewBox=%270 0 160 50%27%3E%3Cpath d=%27M0 0H10C28 0 41.8 10.4 50 21.7A37 37 0 0 0 110 21.7C118.2 10.4 132 0 150 0H160V50H0Z%27 fill=%27black%27/%3E%3C/svg%3E"),linear-gradient(#000,#000);mask-image:linear-gradient(#000,#000),linear-gradient(#000,#000),url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27160%27 height=%2750%27 viewBox=%270 0 160 50%27%3E%3Cpath d=%27M0 0H10C28 0 41.8 10.4 50 21.7A37 37 0 0 0 110 21.7C118.2 10.4 132 0 150 0H160V50H0Z%27 fill=%27black%27/%3E%3C/svg%3E"),linear-gradient(#000,#000);
+ -webkit-mask-size:calc(50% - 80px) 100%,calc(50% - 80px) 100%,160px 50px,160px 100%;mask-size:calc(50% - 80px) 100%,calc(50% - 80px) 100%,160px 50px,160px 100%;
+ -webkit-mask-position:0 0,100% 0,50% 0,50% 50px;mask-position:0 0,100% 0,50% 0,50% 50px;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
+.cbtn{top:-28px}
+.dock{padding-top:12px}
+.dock::before,.dock.has-c::before{border-radius:0}
+.cbtn,html[data-theme=night] .cbtn,html[data-theme=market] .cbtn{box-shadow:0 3px 8px rgba(30,40,70,.22)}
 
 </style>
 </head>
@@ -1649,7 +1656,7 @@ function openGot(id) {
 }
 
 /* ===================== APP SHELL ===================== */
-const VERSION = "2026-12-31.1";
+const VERSION = "2026-12-31.2";
 let pendingJoin = ((location.hash.match(/join=([A-Za-z0-9-]+)/) || [])[1]) || "";
 let promptedProfile = false, bannerTimer = 0;
 
